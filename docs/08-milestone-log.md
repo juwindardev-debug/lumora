@@ -535,3 +535,48 @@ CSP/a11y sweep, E2E (Playwright + axe), perf budget checks, security review, aud
 Neon (US East) + Netlify, env vars in "Live app", seed via pg_dump/restore, public site,
 smoke tests, screenshots, case study.
 
+---
+
+## M9 — Deploy & Showcase ⏳ (artifacts ready; live deploy pending credentials)
+
+**Goal:** Neon (US East) + Netlify, env in "Live app", seed via pg_dump/restore, public site,
+smoke tests, screenshots, case study.
+
+### Done (no credentials required)
+- **Deploy guide** `docs/10-deploy-guide.md` — Neon (US-East) → seed-remote → Netlify env
+  ("Live app" scope) → Public → smoke → perf → screenshots, with the known-issues checklist.
+- **Case study** `docs/11-case-study.md` — full write-up (brief, features, marketplace core,
+  architecture, design system, quality evidence, performance, lessons).
+- **Deployment scripts:**
+  - `scripts/seed-remote.ps1` — migrate + seed a remote (Neon) DB.
+  - `scripts/smoke-live.ps1` — live smoke (public pages, headers, search API, buyer/vendor/
+    admin logins).
+  - `scripts/screenshots.mjs` — captures 14 showcase screens (dark + light) from a running build.
+- **Showcase screenshots** `docs/screenshots/` — 14 PNGs captured from the **production build**
+  (seeded DB): landing (3D hero + all sections), shop, product, vendor store, cart, checkout,
+  orders, vendor dashboard (recharts), vendor orders/products, admin dashboard/vendors/
+  categories, and a light-theme landing.
+- **Repo prepared:** branch renamed to `main`, `origin` set to
+  `https://github.com/juwindardev-debug/lumora.git`.
+
+### Pending (needs owner credentials)
+Live deploy requires the owner's Neon + Netlify accounts (no CLI/token on this machine, and
+`netlify status` shows "not logged in"). To finish M9:
+1. Create Neon project (US-East) + run `scripts/seed-remote.ps1 -DatabaseUrl <neon>`.
+2. Create GitHub repo `juwindardev-debug/lumora`, `git push -u origin main`.
+3. Netlify: new site from repo, set env (DATABASE_URL/AUTH_SECRET/AUTH_URL/PLATFORM_COMMISSION_BPS)
+   in "Live app", deploy, set Public.
+4. `scripts/smoke-live.ps1 -BaseUrl <url>` → expect SMOKE PASSED; measure LCP/TTFB.
+5. (Optional) re-capture screenshots against the live URL.
+
+### Verification evidence (local, production build)
+| Check | Result |
+|---|---|
+| build (prod) | ✅ 27 routes; shared JS 103 kB |
+| screenshots | ✅ 14 PNGs (landing 3D + sections, dashboards with charts, light theme) |
+| E2E/unit/gates/audit | ✅ (from M8: 84 unit, 11 E2E, dual-theme AA, 0 vuln) |
+
+### Next
+Provide Neon + Netlify access (or a Netlify auth token + Neon DATABASE_URL) to complete the
+live deploy, then run the smoke script and record the final URL + LCP in this log.
+
