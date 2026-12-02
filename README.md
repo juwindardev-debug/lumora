@@ -93,6 +93,12 @@ the landing renders a static gem fallback for first paint / no-WebGL / reduced-m
 
 More in [`docs/screenshots/`](docs/screenshots/).
 
+**Responsive (mobile):**
+
+| | | |
+|---|---|---|
+| ![Mobile landing](docs/screenshots/15-mobile-landing.png) | ![Mobile shop](docs/screenshots/16-mobile-shop.png) | ![Mobile product](docs/screenshots/17-mobile-product.png) |
+
 ---
 
 ## Getting started (local)

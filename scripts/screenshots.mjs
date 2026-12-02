@@ -100,5 +100,18 @@ await lpage.waitForTimeout(1500);
 await lpage.screenshot({ path: `${OUT}/14-landing-light.png`, fullPage: false });
 console.log("captured 14-landing-light");
 
+// Mobile (responsive) — 390x844 (iPhone-ish)
+const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const mpage = await mctx.newPage();
+async function mshot(path, name, wait = 1500) {
+  await mpage.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+  await mpage.waitForTimeout(wait);
+  await mpage.screenshot({ path: `${OUT}/${name}.png`, fullPage: false });
+  console.log("captured", name);
+}
+await mshot("/", "15-mobile-landing", 2600);
+await mshot("/shop", "16-mobile-shop");
+await mshot("/product/kalung-bulan-emas", "17-mobile-product");
+
 await browser.close();
 console.log("done ->", OUT);
