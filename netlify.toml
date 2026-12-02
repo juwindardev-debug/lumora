@@ -9,9 +9,11 @@
 [build.environment]
   NODE_VERSION = "22"
   PNPM_VERSION = "9"
-  # AUTH_URL is the public site URL (not a secret). Skip it in the secrets scan
-  # so README/docs mentioning it don't fail the build (lesson from Project #1).
-  SECRETS_SCAN_OMIT_KEYS = "AUTH_URL"
+  # AUTH_URL is the public site URL (not a secret). PLATFORM_COMMISSION_BPS is a
+  # plain config number ("1000" = 10%) that appears all over the code/docs, so the
+  # secrets scanner flags it as a false positive. Skip both in the secrets scan
+  # (lesson from Project #1). Only DATABASE_URL and AUTH_SECRET are real secrets.
+  SECRETS_SCAN_OMIT_KEYS = "AUTH_URL,PLATFORM_COMMISSION_BPS"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
