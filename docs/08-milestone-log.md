@@ -616,3 +616,20 @@ live deploy, then run the smoke script and record the final URL + LCP in this lo
 
 **Lumora is live.** 🎉
 
+---
+
+## Post-M9 — Portfolio polish ✅
+
+- **README + LICENSE** (repo root) — portfolio-grade README (live URL, demo accounts, features,
+  marketplace core, quality-gates table, screenshots, local setup) + MIT license.
+- **i18n extended to dashboards** — vendor & admin surfaces now ID/EN (message namespaces
+  `vendorApp`, `adminApp`; all vendor/admin pages + tables + dialogs + forms). Verified on the
+  **live site**: with `locale=en`, `/vendor` shows "Net revenue", `/admin` shows "Top vendors".
+  Feature parity: **95.9 / 100**.
+- **Responsive + light-theme screenshots** — added mobile (landing/shop/product) and light-theme
+  (shop, vendor dashboard, admin dashboard) captures to `docs/screenshots/` and the README.
+- **Organization profile README** — prepared at
+  `C:\Users\nandito\AppData\Local\Temp\kryptoncode\gh-profile` (branch `main`, 1 commit,
+  remote set). **Pending:** owner must create the GitHub repo `juwindardev-debug/juwindardev-debug`,
+  then it can be pushed to render on the GitHub profile page.
+
