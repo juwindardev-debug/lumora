@@ -1,0 +1,50 @@
+feature,area,priority,original,clone,notes
+Register/login with Argon2id and secure sessions,auth,must,yes,no,FR-01
+Roles customer/vendor/admin,auth,must,yes,no,FR-01
+Vendor onboarding (apply -> pending),auth,must,yes,no,FR-02
+Admin approves vendor -> active,auth,must,yes,no,FR-02
+Server-side RBAC with vendor scoping,rbac,must,yes,no,FR-03
+Cinematic landing with lazy 3D hero + static fallback,storefront,must,yes,no,FR-04
+Landing featured products + categories + featured vendors + CTA,storefront,must,yes,no,FR-04
+Catalog product grid,storefront,must,yes,no,FR-05
+Catalog filter by category/price/rating,storefront,must,yes,no,FR-05
+Catalog search,storefront,must,yes,no,FR-05
+Catalog sort,storefront,must,yes,no,FR-05
+Product page image gallery,product,must,yes,no,FR-06
+Product price + simple variants,product,must,yes,no,FR-06
+Product reviews and rating display,product,must,yes,no,FR-06
+Add to cart from product page,product,must,yes,no,FR-06
+Vendor store page (profile + products),storefront,must,yes,no,FR-07
+Wishlist,wishlist,should,yes,no,FR-08
+Cross-vendor cart with qty change and remove,cart,must,yes,no,FR-09
+Checkout with shipping address,cart,must,yes,no,FR-10
+Payment method selection (QRIS/card mock),cart,must,yes,no,FR-10
+Order split per vendor into sub-orders,checkout,must,yes,no,FR-11
+Per-item platform commission calculated,checkout,must,yes,no,FR-11
+Vendor payout recorded as pending,checkout,must,yes,no,FR-11
+Buyer orders page + detail,orders,must,yes,no,FR-12
+Order status tracking,orders,must,yes,no,FR-12
+Review product after order completed,reviews,should,yes,no,FR-13
+Vendor product CRUD,vendor,must,yes,no,FR-14
+Product image upload via URL,vendor,must,yes,no,FR-14
+Vendor manages incoming orders (status transitions),vendor,must,yes,no,FR-15
+Vendor revenue and payout (net after commission),vendor,must,yes,no,FR-16
+Admin approve/suspend vendor + vendor list,admin,must,yes,no,FR-17
+Admin manage categories,admin,must,yes,no,FR-18
+Admin monitor orders,admin,must,yes,no,FR-18
+Admin total platform commission and GMV,admin,must,yes,no,FR-18
+Bilingual UI ID/EN,i18n,must,yes,no,FR-19
+Dark/light theme default dark,i18n,must,yes,no,FR-19
+Audit log of sensitive actions,security,must,yes,no,FR-20
+Landing LCP under 2.5s with 3D lazy+fallback,performance,must,yes,no,NFR-01
+WCAG 2.2 AA contrast maintained,a11y,must,yes,no,NFR-02
+RBAC + Zod validation + rate limit + CSP + audit,security,must,yes,no,NFR-03
+Oversell guard on checkout,security,must,yes,no,NFR-03
+Atomic checkout (stock + order + suborder + commission consistent),data-integrity,must,yes,no,NFR-04
+Responsive layout + reduced-motion support,a11y,must,yes,no,NFR-05
+Checkout 2 products from 2 vendors -> 2 sub-orders with correct commission,checkout,must,yes,no,AC-01
+Stock decrements exactly and oversell is rejected with rollback,checkout,must,yes,no,AC-02
+Vendor can only edit own products (403 otherwise),rbac,must,yes,no,AC-03
+Admin approval enables vendor selling,admin,must,yes,no,AC-04
+Landing 3D is lazy-loaded with fallback and stays fast,performance,must,yes,no,AC-05
+All UI text available in ID and EN,i18n,must,yes,no,AC-06

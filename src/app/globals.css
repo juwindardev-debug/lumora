@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+/*
+ * Lumora Design Tokens — "Dark Luxury" (deep near-black + warm gold accent).
+ * Authored in OKLCH (see docs/04-design-system.md). AA-contrast verified by
+ * replica/design/tokens.json via replica/tools/contrast.py (quality gate).
+ * Dark is the default; a light theme can be layered later via next-themes.
+ */
+@theme {
+  /* Core surfaces (dark default) */
+  --color-bg: oklch(0.16 0.012 280);
+  --color-surface: oklch(0.21 0.014 280);
+  --color-surface-2: oklch(0.25 0.016 280);
+  --color-border: oklch(0.34 0.016 280); /* decorative hairline */
+  --color-border-strong: oklch(0.52 0.02 280); /* control/input boundary (>=3:1) */
+
+  /* Text */
+  --color-fg: oklch(0.96 0.005 280);
+  --color-muted: oklch(0.72 0.012 280);
+
+  /* Brand accents */
+  --color-gold: oklch(0.8 0.13 85);
+  --color-gold-foreground: oklch(0.2 0.03 85);
+  --color-violet: oklch(0.62 0.18 300);
+
+  /* Semantic status */
+  --color-success: oklch(0.72 0.15 150);
+  --color-info: oklch(0.7 0.13 250);
+  --color-warning: oklch(0.8 0.15 80);
+  --color-danger: oklch(0.62 0.2 25);
+
+  /* Radius */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+
+  /* Fonts (wired to next/font in layout) */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  border-color: var(--color-border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle gold gradient text used for editorial headings. */
+.text-gold-gradient {
+  background: linear-gradient(120deg, oklch(0.88 0.11 90), oklch(0.72 0.14 70));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

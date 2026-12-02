@@ -1,0 +1,17 @@
+# Netlify deployment configuration for Lumora (Next.js).
+# The Next.js Runtime (plugin) adapts SSR/ISR, middleware and Route Handlers
+# automatically — no code changes needed.
+
+[build]
+  command = "pnpm build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  PNPM_VERSION = "9"
+  # AUTH_URL is the public site URL (not a secret). Skip it in the secrets scan
+  # so README/docs mentioning it don't fail the build (lesson from Project #1).
+  SECRETS_SCAN_OMIT_KEYS = "AUTH_URL"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
