@@ -36,7 +36,7 @@ Admin total platform commission and GMV,admin,must,yes,yes,M5 (dashboard + recha
 Bilingual UI ID/EN,i18n,must,yes,yes,M7 (next-intl cookie-based; customer surfaces)
 Dark/light theme default dark,i18n,must,yes,yes,M7 (next-themes; light palette AA-gated)
 Audit log of sensitive actions,security,must,yes,partial,FR-20 (M1: register/apply/approve/suspend logged)
-Landing LCP under 2.5s with 3D lazy+fallback,performance,must,yes,partial,M6: 3D lazy+fallback & no heavy initial JS; LCP measured at deploy (M9)
+Landing LCP under 2.5s with 3D lazy+fallback,performance,must,yes,yes,M9 live: LCP 888ms (<2.5s)
 WCAG 2.2 AA contrast maintained,a11y,must,yes,yes,M8 (dual-theme contrast gate + axe E2E 0 serious)
 RBAC + Zod validation + rate limit + CSP + audit,security,must,yes,yes,M8 (rate limit + CSP nonce + audit + Zod all in place)
 Oversell guard on checkout,security,must,yes,yes,M3 (conditional decrement + rollback verified)

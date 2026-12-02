@@ -537,7 +537,7 @@ smoke tests, screenshots, case study.
 
 ---
 
-## M9 — Deploy & Showcase ⏳ (artifacts ready; live deploy pending credentials)
+## M9 — Deploy & Showcase ✅ (LIVE)
 
 **Goal:** Neon (US East) + Netlify, env in "Live app", seed via pg_dump/restore, public site,
 smoke tests, screenshots, case study.
@@ -575,4 +575,44 @@ JDS (see docs/10-deploy-guide.md).** Once the live URL is provided, JDS runs
 ### Next
 Provide Neon + Netlify access (or a Netlify auth token + Neon DATABASE_URL) to complete the
 live deploy, then run the smoke script and record the final URL + LCP in this log.
+
+---
+
+## M9 — Deploy & Showcase ✅ (LIVE)
+
+**Live URL:** https://lumora-g8d7.netlify.app
+**Repo:** https://github.com/juwindardev-debug/lumora (branch `main`)
+**DB:** Neon Postgres — `ep-wispy-sky-belf9fhw-pooler.c-9.us-east-2.aws.neon.tech` (US East / Ohio)
+
+### Deploy outcome
+- **GitHub** repo created & pushed (`main`).
+- **Neon** (Ohio) migrated + seeded via `scripts/seed-remote.ps1` (5 users, 3 vendors, 13
+  products, 2 orders). `channel_binding=require` verified compatible with `postgres-js`.
+- **Netlify** auto-detected Next.js; env set in **"Live app"** scope
+  (`DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL=https://lumora-g8d7.netlify.app`,
+  `PLATFORM_COMMISSION_BPS=1000`). Site set **Public**.
+- **Build fix:** Netlify Secrets Scanning flagged `PLATFORM_COMMISSION_BPS=1000` as a
+  "secret" (false positive — `1000` is a plain config number appearing across code/docs).
+  Added it to `SECRETS_SCAN_OMIT_KEYS` (only `DATABASE_URL` + `AUTH_SECRET` remain real
+  secrets). Rebuild → **Published**.
+
+### Live verification (against the deployed URL)
+| Check | Result |
+|---|---|
+| `scripts/smoke-live.ps1` | ✅ **SMOKE PASSED** — `/`,`/shop`,`/login` 200; `/admin` anon 307; CSP + X-Frame-Options present; search API ≥1; buyer/vendor/admin logins 200 |
+| **Live purchase** (`scripts/live-purchase.mjs`) | ✅ order created on deployed site (Netlify → Neon write path works) |
+| **Landing LCP** | ✅ **≈ 888 ms** (target < 2.5 s) |
+| **TTFB** | ✅ landing ≈ 460–690 ms; `/shop` ≈ 460 ms; `/vendor` ≈ 465 ms (US-East colocation) |
+| Screenshots | ✅ 14 PNGs re-captured **from the live URL** (`docs/screenshots/`) |
+| Data reset | ✅ reseeded to clean demo state (2 orders) after the live purchase test |
+
+### Demo accounts (password `Password123!`)
+`admin@lumora.test` · `buyer@lumora.test` · `vendor.atelier@lumora.test`
+
+### Post-deploy notes
+- If `AUTH_URL` ≠ actual site URL, login redirects to the wrong host — keep it in sync.
+- Secrets scan: keep `SECRETS_SCAN_OMIT_KEYS="AUTH_URL,PLATFORM_COMMISSION_BPS"`.
+- Site must stay **Public** for visitors.
+
+**Lumora is live.** 🎉
 

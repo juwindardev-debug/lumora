@@ -80,7 +80,8 @@ the client. Recharts is lazy-loaded on dashboards. Shared JS stays ~103 kB.
 - Rate-limit auth endpoints (per-instance best-effort) + strict CSP (nonce + strict-dynamic).
 
 ## 9. Status
-Feature-complete through **M8 (hardening & QA)**. Deployment artifacts are ready
+**LIVE:** https://lumora-g8d7.netlify.app — deployed on Netlify + Neon (US East).
+Feature-complete through **M9 (deployed & verified)**. Deployment artifacts: 
 (`netlify.toml`, `scripts/seed-remote.ps1`, `scripts/smoke-live.ps1`, `scripts/screenshots.mjs`,
 `docs/10-deploy-guide.md`). **Go-live (M9)** requires the owner's Neon/Netlify credentials;
 screenshots in `docs/screenshots/` were captured from the production build locally.
