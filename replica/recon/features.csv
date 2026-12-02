@@ -1,9 +1,9 @@
 feature,area,priority,original,clone,notes
-Register/login with Argon2id and secure sessions,auth,must,yes,no,FR-01
-Roles customer/vendor/admin,auth,must,yes,no,FR-01
-Vendor onboarding (apply -> pending),auth,must,yes,no,FR-02
-Admin approves vendor -> active,auth,must,yes,no,FR-02
-Server-side RBAC with vendor scoping,rbac,must,yes,no,FR-03
+Register/login with Argon2id and secure sessions,auth,must,yes,yes,FR-01 (M1)
+Roles customer/vendor/admin,auth,must,yes,yes,FR-01 (M1)
+Vendor onboarding (apply -> pending),auth,must,yes,yes,FR-02 (M1)
+Admin approves vendor -> active,auth,must,yes,yes,FR-02 (M1)
+Server-side RBAC with vendor scoping,rbac,must,yes,partial,FR-03 (M1 RBAC+role gates; per-product ownership scoping in M2)
 Cinematic landing with lazy 3D hero + static fallback,storefront,must,yes,no,FR-04
 Landing featured products + categories + featured vendors + CTA,storefront,must,yes,no,FR-04
 Catalog product grid,storefront,must,yes,no,FR-05
@@ -29,22 +29,22 @@ Vendor product CRUD,vendor,must,yes,no,FR-14
 Product image upload via URL,vendor,must,yes,no,FR-14
 Vendor manages incoming orders (status transitions),vendor,must,yes,no,FR-15
 Vendor revenue and payout (net after commission),vendor,must,yes,no,FR-16
-Admin approve/suspend vendor + vendor list,admin,must,yes,no,FR-17
+Admin approve/suspend vendor + vendor list,admin,must,yes,yes,FR-17 (M1)
 Admin manage categories,admin,must,yes,no,FR-18
 Admin monitor orders,admin,must,yes,no,FR-18
 Admin total platform commission and GMV,admin,must,yes,no,FR-18
 Bilingual UI ID/EN,i18n,must,yes,no,FR-19
 Dark/light theme default dark,i18n,must,yes,no,FR-19
-Audit log of sensitive actions,security,must,yes,no,FR-20
+Audit log of sensitive actions,security,must,yes,partial,FR-20 (M1: register/apply/approve/suspend logged)
 Landing LCP under 2.5s with 3D lazy+fallback,performance,must,yes,no,NFR-01
 WCAG 2.2 AA contrast maintained,a11y,must,yes,no,NFR-02
-RBAC + Zod validation + rate limit + CSP + audit,security,must,yes,no,NFR-03
+RBAC + Zod validation + rate limit + CSP + audit,security,must,yes,partial,NFR-03 (M1: RBAC+Zod+CSP+audit; rate limit in M8)
 Oversell guard on checkout,security,must,yes,no,NFR-03
 Atomic checkout (stock + order + suborder + commission consistent),data-integrity,must,yes,no,NFR-04
 Responsive layout + reduced-motion support,a11y,must,yes,no,NFR-05
 Checkout 2 products from 2 vendors -> 2 sub-orders with correct commission,checkout,must,yes,no,AC-01
 Stock decrements exactly and oversell is rejected with rollback,checkout,must,yes,no,AC-02
 Vendor can only edit own products (403 otherwise),rbac,must,yes,no,AC-03
-Admin approval enables vendor selling,admin,must,yes,no,AC-04
+Admin approval enables vendor selling,admin,must,yes,yes,AC-04 (M1 DB-backed)
 Landing 3D is lazy-loaded with fallback and stays fast,performance,must,yes,no,AC-05
 All UI text available in ID and EN,i18n,must,yes,no,AC-06

@@ -67,3 +67,76 @@ Integrated `replica/tools/{contrast,parity,imgdiff}.py` + runner `replica/run-ga
 ### Next (M1 — Auth & Roles)
 Auth.js (credentials + Argon2id), roles customer/vendor/admin, vendor onboarding
 (apply → pending → admin approve), RBAC server-side, base layouts, login/register/sell.
+
+---
+
+## M1 — Auth & Roles ✅
+
+**Goal:** Auth.js + Argon2id, roles customer/vendor/admin, vendor onboarding
+(apply → pending → admin approve), RBAC server-side, base layouts, /login /register /sell.
+
+### Delivered
+- **Auth.js v5** (credentials + Argon2id via hash-wasm), JWT sessions (7 days).
+  - `src/lib/auth/config.ts` — edge-safe config (no DB) used by middleware.
+  - `src/lib/auth/index.ts` — full instance (Credentials provider, DB lookup + verify).
+  - `src/lib/auth/password.ts` — Argon2id (m=19456, t=2, p=1), PHC output.
+  - `src/app/api/auth/[...nextauth]/route.ts` — handlers. Types in `src/types/next-auth.d.ts`.
+- **RBAC** (`src/lib/auth/permissions.ts`): roles customer/vendor/admin with a
+  capability matrix (vendor:apply, product:manage, vendor:approve, platform:read, …),
+  `can()`, `homeForRole()`.
+- **Session helpers** (`src/lib/auth/session.ts`): `requireUser`, `requireRole`,
+  `requirePermission`, and DB-backed `requireActiveVendor` (so a freshly-approved
+  vendor gets access without re-login).
+- **Middleware** (`src/middleware.ts`): protects `/account /vendor /admin /sell`,
+  redirects logged-in users away from auth pages, admin area role-gated, CSP nonce,
+  excludes `/api` (Auth.js owns its cookies).
+- **Validators** (zod): `register/login/password` + `vendorApply` (+ `slugify`).
+- **Server actions**: `registerAction`, `loginAction`, `logoutAction` (auto sign-in
+  after register, role-aware redirect); `applyVendorAction` (unique slug, one store
+  per user), `approveVendorAction` (activates store + promotes owner to vendor role),
+  `suspendVendorAction`. All sensitive actions write to `audit_logs`.
+- **Pages / UI**:
+  - `(auth)` group: `/login`, `/register` (dark-luxury AuthCard, useActionState forms).
+  - `(app)` group with role-aware `AppShell` (sidebar nav, mobile drawer, logout).
+  - Customer: `/account/orders` (real orders + sub-order counts), `/account/wishlist`.
+  - Vendor apply flow: `/sell` → `/sell/pending` (status). Vendor area: `/vendor`
+    dashboard (real product/sub-order/commission/payout stats) + placeholders.
+  - Admin: `/admin` (vendor + GMV + commission stats), `/admin/vendors` (approve /
+    suspend with live refresh) + placeholders.
+- **UI primitives** (dark-luxury): button, input/textarea/select, field, submit-button,
+  form-message, badge, card, page-header, auth-card, app-shell.
+
+### Verification evidence
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | ✅ 0 errors |
+| `pnpm lint` | ✅ 0 problems |
+| `pnpm test` | ✅ 31/31 passed (money, permissions, validators, password) |
+| `pnpm build` | ✅ 18 routes; shared JS **102 kB**; middleware 87.8 kB |
+| prod audit | ✅ 0 vulnerabilities |
+| contrast gate | ✅ 15 pairs, 0 failing AA |
+| parity | ⬆ 15.5 / 100 (6/47 must-haves done) |
+
+**Runtime smoke (real HTTP, production build):**
+- unauthenticated: `/` `/login` `/register` = 200; `/admin` `/vendor` `/account/orders`
+  `/sell` = 307 → `/login?callbackUrl=…`.
+- admin login → `/admin` 200, `/admin/vendors` 200, `/login` 307 (redirect away).
+- buyer login → `/account/orders` 200, `/sell` 200, `/admin` 307 (forbidden).
+- vendor login → `/vendor` 200, `/admin` 307.
+- wrong password → stays `/login`; `/admin` still 307.
+- **DB-backed vendor access:** pending vendor `/vendor` = 307 → `/sell/pending`; after
+  admin approval (same cookie, no re-login) `/vendor` = **200**.
+
+### Notes / decisions
+- **Vendor access is DB-backed, not JWT-role based.** Approving a vendor promotes the
+  owner's `users.role` to `vendor`, but the JWT only refreshes on next login. So the
+  vendor layout checks the `vendors` row (status = active) rather than the token —
+  a newly approved vendor can start selling immediately. Admin area stays JWT-role gated.
+- **Middleware stays edge-safe** (no DB import). `/vendor` only requires login at the
+  edge; ownership/active-status is enforced in the Node-runtime vendor layout.
+- `.env` `AUTH_URL` must match the dev port (3000); a mismatch makes Auth.js redirect to
+  the wrong host after login (learned during smoke test).
+
+### Next (M2 — Catalog & Storefront)
+Categories, vendor product CRUD, catalog grid + filter + search + sort, product detail
+page (gallery, price, reviews, add-to-cart), vendor store page.
