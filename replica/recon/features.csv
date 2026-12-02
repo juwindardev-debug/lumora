@@ -30,9 +30,9 @@ Product image upload via URL,vendor,must,yes,yes,M2
 Vendor manages incoming orders (status transitions),vendor,must,yes,yes,"M4 (paid->shipped->completed/cancelled, restock on cancel)"
 Vendor revenue and payout (net after commission),vendor,must,yes,yes,M4 (recharts trend + payout detail)
 Admin approve/suspend vendor + vendor list,admin,must,yes,yes,FR-17 (M1)
-Admin manage categories,admin,must,yes,no,FR-18
-Admin monitor orders,admin,must,yes,no,FR-18
-Admin total platform commission and GMV,admin,must,yes,no,FR-18
+Admin manage categories,admin,must,yes,yes,"M5 (CRUD, delete -> product category null)"
+Admin monitor orders,admin,must,yes,yes,M5
+Admin total platform commission and GMV,admin,must,yes,yes,M5 (dashboard + recharts)
 Bilingual UI ID/EN,i18n,must,yes,no,FR-19
 Dark/light theme default dark,i18n,must,yes,no,FR-19
 Audit log of sensitive actions,security,must,yes,partial,FR-20 (M1: register/apply/approve/suspend logged)

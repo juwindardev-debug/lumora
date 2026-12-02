@@ -322,3 +322,56 @@ payout detail per period (net after commission), with charts (recharts).
 Approve/suspend vendors (already seeded in M1), manage categories, monitor all orders,
 platform GMV & commission dashboard.
 
+---
+
+## M5 — Admin ✅
+
+**Goal:** approve/suspend vendors (M1), manage categories, monitor all orders, platform
+GMV & commission dashboard.
+
+### Delivered
+- **Platform dashboard** `/admin`: GMV, commission, vendor payouts, order count, active/
+  pending vendor counts, a **recharts** GMV-vs-commission chart (30d, lazy-loaded), and a
+  **Top vendor** leaderboard (by GMV). Reuses the pure `aggregateDailyRevenue` for the series.
+- **Order monitoring** `/admin/orders`: all orders across vendors (buyer, date, sub-order
+  count, total, status) with total value.
+- **Category management** `/admin/categories`: full CRUD via **Dialog** forms (add / rename
+  / delete confirm); deleting a category leaves its products intact (`categoryId` set null).
+- **Vendor management** `/admin/vendors` (from M1): approve/suspend + list — unchanged.
+- **Services:** `services/admin.ts` (platformStats, platformRevenueRows, topVendors,
+  listAllOrders — cancelled sub-orders excluded from money), `services/categories.ts`
+  (list w/ counts, unique slug, create/rename/delete).
+- **recharts** reused via `components/admin/platform-chart` (+ lazy wrapper).
+
+### Verification evidence
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | ✅ 0 errors |
+| `pnpm lint` | ✅ 0 problems |
+| `pnpm test` | ✅ 72/72 (adds category-validator) |
+| `pnpm build` | ✅ 28 routes; shared 103 kB; admin routes ≤ 137 kB (chart lazy) |
+| prod audit | ✅ 0 vulnerabilities |
+| contrast gate | ✅ 15 pairs, 0 failing AA |
+| parity | ⬆ 75.5 / 100 |
+
+**Runtime verification (`scripts/verify-m5.ts`):**
+- platformStats GMV/commission/orders match direct SQL; vendor counts (3/2/1). ✅
+- listAllOrders rows carry sub-order counts. ✅
+- topVendors ordered by GMV desc (Bima 1.05jt, Atelier 485rb, Citra 0). ✅
+- category create→count 1→rename→delete; **product.categoryId becomes null** after delete. ✅
+
+**HTTP smoke:** `/admin`, `/admin/orders`, `/admin/categories`, `/admin/vendors` = 200 for
+admin; anon & vendor = 307.
+
+### Notes / decisions
+- Money aggregates across the platform exclude `cancelled` sub-orders (consistent with M4).
+- Category delete relies on the schema's `ON DELETE set null` so products are never orphaned
+  by a hard FK failure.
+- Fixed a subtle `useActionState` binding pitfall: edit-category form is a separate component
+  mounted with a `key`, so its bound action is always the correct one.
+
+### Next (M6 — Premium Landing)
+Cinematic landing: lazy 3D hero (R3F + fallback), GSAP ScrollTrigger, Lenis, Motion,
+marquee, featured grid. Performance guardrail: 3D/GSAP/Lenis only via dynamic import on the
+landing; app pages must not load them.
+

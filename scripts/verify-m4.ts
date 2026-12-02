@@ -3,7 +3,7 @@
  * Run: tsx scripts/verify-m4.ts
  */
 import "dotenv/config";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db, client } from "../src/lib/db";
 import { payouts, products, subOrders, users, vendors } from "../src/lib/db/schema";
 import { addToCart, clearCart } from "../src/lib/services/cart";

@@ -1,15 +1,18 @@
+import { requireRole } from "@/lib/auth/session";
+import { listCategoriesWithCounts } from "@/lib/services/categories";
 import { PageHeader } from "@/components/ui/page-header";
-import { Card } from "@/components/ui/card";
+import { CategoriesManager } from "./categories-manager";
 
 export const metadata = { title: "Kategori" };
 
-export default function AdminCategoriesPage() {
+export default async function AdminCategoriesPage() {
+  await requireRole("admin");
+  const rows = await listCategoriesWithCounts();
+
   return (
     <div>
-      <PageHeader title="Kategori" description="Kelola kategori katalog." />
-      <Card>
-        <p className="text-sm text-muted">Manajemen kategori hadir di milestone M5.</p>
-      </Card>
+      <PageHeader title="Kategori" description="Kelola kategori katalog produk." />
+      <CategoriesManager rows={rows} />
     </div>
   );
 }
