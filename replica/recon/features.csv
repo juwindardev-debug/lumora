@@ -3,18 +3,18 @@ Register/login with Argon2id and secure sessions,auth,must,yes,yes,FR-01 (M1)
 Roles customer/vendor/admin,auth,must,yes,yes,FR-01 (M1)
 Vendor onboarding (apply -> pending),auth,must,yes,yes,FR-02 (M1)
 Admin approves vendor -> active,auth,must,yes,yes,FR-02 (M1)
-Server-side RBAC with vendor scoping,rbac,must,yes,partial,FR-03 (M1 RBAC+role gates; per-product ownership scoping in M2)
-Cinematic landing with lazy 3D hero + static fallback,storefront,must,yes,no,FR-04
-Landing featured products + categories + featured vendors + CTA,storefront,must,yes,no,FR-04
-Catalog product grid,storefront,must,yes,no,FR-05
-Catalog filter by category/price/rating,storefront,must,yes,no,FR-05
-Catalog search,storefront,must,yes,no,FR-05
-Catalog sort,storefront,must,yes,no,FR-05
-Product page image gallery,product,must,yes,no,FR-06
-Product price + simple variants,product,must,yes,no,FR-06
-Product reviews and rating display,product,must,yes,no,FR-06
+Server-side RBAC with vendor scoping,rbac,must,yes,yes,M2: per-product ownership enforced (verified)
+Cinematic landing with lazy 3D hero + static fallback,storefront,must,yes,partial,"M2: landing built (no 3D yet, 3D hero in M6)"
+Landing featured products + categories + featured vendors + CTA,storefront,must,yes,partial,M2: featured products+categories+CTA; 3D & vendor spotlight in M6
+Catalog product grid,storefront,must,yes,yes,M2
+Catalog filter by category/price/rating,storefront,must,yes,yes,M2
+Catalog search,storefront,must,yes,yes,M2 (cmdk palette + /shop?q)
+Catalog sort,storefront,must,yes,yes,M2
+Product page image gallery,product,must,yes,yes,M2 (embla carousel)
+Product price + simple variants,product,must,yes,partial,M2: price yes; variants deferred
+Product reviews and rating display,product,must,yes,yes,M2 (rating aggregate + tabs)
 Add to cart from product page,product,must,yes,no,FR-06
-Vendor store page (profile + products),storefront,must,yes,no,FR-07
+Vendor store page (profile + products),storefront,must,yes,yes,M2
 Wishlist,wishlist,should,yes,no,FR-08
 Cross-vendor cart with qty change and remove,cart,must,yes,no,FR-09
 Checkout with shipping address,cart,must,yes,no,FR-10
@@ -25,8 +25,8 @@ Vendor payout recorded as pending,checkout,must,yes,no,FR-11
 Buyer orders page + detail,orders,must,yes,no,FR-12
 Order status tracking,orders,must,yes,no,FR-12
 Review product after order completed,reviews,should,yes,no,FR-13
-Vendor product CRUD,vendor,must,yes,no,FR-14
-Product image upload via URL,vendor,must,yes,no,FR-14
+Vendor product CRUD,vendor,must,yes,yes,M2 (tanstack table + RHF forms)
+Product image upload via URL,vendor,must,yes,yes,M2
 Vendor manages incoming orders (status transitions),vendor,must,yes,no,FR-15
 Vendor revenue and payout (net after commission),vendor,must,yes,no,FR-16
 Admin approve/suspend vendor + vendor list,admin,must,yes,yes,FR-17 (M1)
@@ -44,7 +44,7 @@ Atomic checkout (stock + order + suborder + commission consistent),data-integrit
 Responsive layout + reduced-motion support,a11y,must,yes,no,NFR-05
 Checkout 2 products from 2 vendors -> 2 sub-orders with correct commission,checkout,must,yes,no,AC-01
 Stock decrements exactly and oversell is rejected with rollback,checkout,must,yes,no,AC-02
-Vendor can only edit own products (403 otherwise),rbac,must,yes,no,AC-03
+Vendor can only edit own products (403 otherwise),rbac,must,yes,yes,M2 (service-level scoping verified)
 Admin approval enables vendor selling,admin,must,yes,yes,AC-04 (M1 DB-backed)
 Landing 3D is lazy-loaded with fallback and stays fast,performance,must,yes,no,AC-05
 All UI text available in ID and EN,i18n,must,yes,no,AC-06

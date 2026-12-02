@@ -23,6 +23,7 @@
     "gates:contrast": "py replica/tools/contrast.py replica/design/tokens.json"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.10",
     "@neondatabase/serverless": "^0.10.4",
     "@radix-ui/react-dialog": "^1.1.4",
     "@radix-ui/react-tabs": "^1.1.2",

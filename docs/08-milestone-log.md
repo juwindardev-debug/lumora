@@ -140,3 +140,72 @@ Auth.js (credentials + Argon2id), roles customer/vendor/admin, vendor onboarding
 ### Next (M2 — Catalog & Storefront)
 Categories, vendor product CRUD, catalog grid + filter + search + sort, product detail
 page (gallery, price, reviews, add-to-cart), vendor store page.
+
+---
+
+## M2 — Catalog & Storefront ✅
+
+**Goal:** categories, vendor product CRUD, catalog grid + filter + search + sort, product
+detail (gallery, price, reviews, add-to-cart), vendor store page.
+
+### Delivered
+- **Storefront** group `(store)`: public header (search + account + cart) & footer.
+  - `/` landing (hero, categories, "Paling Dihargai", "Terbaru").
+  - `/shop` catalog: **filter** (category, price range, min rating) + **search** (q)
+    + **sort** (newest/price/rating/name) + **pagination**; desktop sidebar + mobile
+    bottom-sheet filters.
+  - `/product/[slug]`: embla **gallery carousel**, price, stock badge, **tabs**
+    (Deskripsi / Ulasan) with rating aggregate + date-fns formatted dates.
+  - `/store/[vendorSlug]`: vendor profile + product grid (active vendors only).
+- **Global search**: **cmdk** command palette (⌘K/Ctrl+K) with debounced product
+  search via `GET /api/products/search`, plus nav shortcuts.
+- **Vendor product CRUD**: `/vendor/products` **@tanstack/react-table** (thumb, price,
+  stock, status, contextual actions), `/vendor/products/new` + `/[id]/edit` forms using
+  **react-hook-form + @hookform/resolvers + zod** (client validation) over server actions
+  (server re-validates). Activate/deactivate + delete (confirm dialog).
+- **Services**: `catalog.ts` (list with rating aggregate, joins, filter/sort/paginate,
+  detail, categories with counts, vendor store, search), `vendor-products.ts` (scoped CRUD).
+- **Domain**: `catalog.ts` pure helpers (`parseCatalogParams`, `catalogQuery`, `pageCount`).
+- **Validators**: `product.ts` with split client (`productFormSchema`, numbers) and
+  server (`productSubmitSchema`, coerces FormData strings) schemas + rupiah→cents.
+- **Adopted recommended libs** (now genuinely used): class-variance-authority
+  (Button/Badge variants), embla-carousel-react (gallery), cmdk (search),
+  @tanstack/react-table (vendor table), react-hook-form + @hookform/resolvers (forms),
+  date-fns (dates), @radix-ui/{dialog,tabs,tooltip}, vaul (mobile filter sheet),
+  lucide-react, sonner.
+
+### Verification evidence
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | ✅ 0 errors |
+| `pnpm lint` | ✅ 0 problems |
+| `pnpm test` | ✅ 50/50 passed (money, permissions, validators, password, catalog, product) |
+| `pnpm build` | ✅ 24 routes; shared JS **102 kB** (< 180 kB); max route 164 kB |
+| prod audit | ✅ 0 vulnerabilities |
+| contrast gate | ✅ 15 pairs, 0 failing AA |
+| parity | ⬆ 40.3 / 100 (17/47 must-haves done) |
+
+**Runtime smoke (production build, real HTTP):**
+- anon: `/`, `/shop`, `/shop?category=perhiasan`, `/shop?q=kalung&sort=price-asc`,
+  `/product/kalung-bulan-emas`, `/store/atelier-senja` = 200.
+- `/product/tidak-ada` = 404; `/store/citra-tenun` (pending vendor) = 404 (not active).
+- `/api/products/search?q=kalung` → 1 hit.
+- vendor `/vendor/products` & `/new` = 200; anon/buyer → 307.
+
+**Ownership scoping (AC-03), verified via `scripts/verify-m2.ts`:**
+- Bima creates/reads/updates its own product = OK.
+- Atelier cross-read / cross-update / cross-toggle / cross-delete of Bima's product =
+  **all BLOCKED** (WHERE vendorId = own). Product intact after cross-vendor attempts.
+- Catalog search reflects the new product; cleanup delete OK.
+
+### Notes / decisions
+- **Landing moved into the `(store)` group** so it shares the public header/footer
+  (replaces the M0 placeholder at the app root).
+- Product **variants** (size/color) intentionally deferred; price is live. Landing **3D
+  hero** deferred to M6 (performance guardrail: dynamic import + fallback there).
+- Two HTTP smoke tests need `AUTH_URL` to match the dev port (3000).
+
+### Next (M3 — Cart & Checkout)
+Cross-vendor cart, atomic checkout, order split per vendor into sub-orders, per-item
+commission, vendor payout rows, buyer orders + detail, order status.
+
