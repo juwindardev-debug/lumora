@@ -6,7 +6,6 @@ import "dotenv/config";
 import { and, eq, sql } from "drizzle-orm";
 import { db, client } from "../src/lib/db";
 import {
-  cartItems,
   orders,
   orderItems,
   payouts,

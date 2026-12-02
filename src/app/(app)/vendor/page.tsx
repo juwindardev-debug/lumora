@@ -1,11 +1,15 @@
+import Link from "next/link";
 import { eq, sql } from "drizzle-orm";
 import { requireActiveVendor } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { payouts, products, subOrders } from "@/lib/db/schema";
+import { payouts, products } from "@/lib/db/schema";
+import { getVendorRevenueRows } from "@/lib/services/vendor-orders";
+import { aggregateDailyRevenue } from "@/lib/domain/vendor-orders";
 import { formatIDR } from "@/lib/domain/money";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { RevenueChartLazy as RevenueChart } from "@/components/vendor/revenue-chart-lazy";
 
 export const metadata = { title: "Dashboard Vendor" };
 
@@ -17,37 +21,31 @@ export default async function VendorDashboardPage() {
     .from(products)
     .where(eq(products.vendorId, vendor.id));
 
-  const [sales] = await db
-    .select({
-      subtotal: sql<number>`coalesce(sum(${subOrders.subtotalCents}),0)::int`,
-      commission: sql<number>`coalesce(sum(${subOrders.commissionCents}),0)::int`,
-      payout: sql<number>`coalesce(sum(${subOrders.payoutCents}),0)::int`,
-      orders: sql<number>`count(*)::int`,
-    })
-    .from(subOrders)
-    .where(eq(subOrders.vendorId, vendor.id));
-
-  const [pending] = await db
+  const [pendingPayout] = await db
     .select({ amount: sql<number>`coalesce(sum(${payouts.amountCents}),0)::int` })
     .from(payouts)
     .where(sql`${payouts.vendorId} = ${vendor.id} AND ${payouts.status} = 'pending'`);
 
+  const revenueRows = await getVendorRevenueRows(vendor.id, 30);
+  const revenue = aggregateDailyRevenue(revenueRows, 30);
+
   const stats = [
     { label: "Produk", value: String(productCount?.n ?? 0) },
-    { label: "Sub-pesanan", value: String(sales?.orders ?? 0) },
-    { label: "Penjualan (gross)", value: formatIDR(sales?.subtotal ?? 0) },
-    { label: "Komisi platform", value: formatIDR(sales?.commission ?? 0) },
-    { label: "Pendapatan bersih", value: formatIDR(sales?.payout ?? 0) },
-    { label: "Payout tertunda", value: formatIDR(pending?.amount ?? 0) },
+    { label: "Sub-pesanan (30h)", value: String(revenue.totals.orders) },
+    { label: "Penjualan (30h)", value: formatIDR(revenue.totals.gross) },
+    { label: "Komisi platform", value: formatIDR(revenue.totals.commission) },
+    { label: "Pendapatan bersih", value: formatIDR(revenue.totals.payout) },
+    { label: "Payout tertunda", value: formatIDR(pendingPayout?.amount ?? 0) },
   ];
 
   return (
     <div>
       <PageHeader
         title={vendor.name}
-        description="Ringkasan toko Anda. Kelola produk & pesanan pada menu di samping."
+        description="Ringkasan toko Anda — pesanan, pendapatan bersih, dan payout."
         actions={<Badge tone={vendor.status === "active" ? "success" : "warning"}>{vendor.status}</Badge>}
       />
+
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {stats.map((s) => (
           <Card key={s.label}>
@@ -56,10 +54,33 @@ export default async function VendorDashboardPage() {
           </Card>
         ))}
       </div>
-      <p className="mt-6 text-sm text-muted">
-        Manajemen produk lengkap tersedia pada milestone berikutnya (M2). Saat ini dasbor menampilkan
-        data nyata dari pesanan yang sudah masuk.
-      </p>
+
+      <Card className="mt-4">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-display text-lg font-semibold text-fg">Pendapatan 30 hari</h2>
+          <div className="flex items-center gap-4 text-xs text-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full" style={{ background: "oklch(0.62 0.18 300)" }} /> Penjualan
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-gold" /> Pendapatan bersih
+            </span>
+          </div>
+        </div>
+        <RevenueChart data={revenue.series.map((p) => ({ date: p.date, gross: p.gross, payout: p.payout }))} />
+      </Card>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link href="/vendor/orders" className="rounded-full border border-border-strong px-4 py-2 text-sm hover:bg-surface">
+          Kelola pesanan
+        </Link>
+        <Link href="/vendor/payouts" className="rounded-full border border-border-strong px-4 py-2 text-sm hover:bg-surface">
+          Lihat payout
+        </Link>
+        <Link href="/vendor/products" className="rounded-full border border-border-strong px-4 py-2 text-sm hover:bg-surface">
+          Kelola produk
+        </Link>
+      </div>
     </div>
   );
 }

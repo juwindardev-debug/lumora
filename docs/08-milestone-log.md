@@ -269,3 +269,56 @@ per-item commission, vendor payout rows, buyer orders + detail, order status.
 Vendor manages incoming orders (paid→shipped→completed/cancelled), revenue & payout
 detail per period (net after commission), with charts (recharts).
 
+---
+
+## M4 — Vendor Dashboard ✅
+
+**Goal:** vendor manages incoming orders (paid→shipped→completed/cancelled), revenue &
+payout detail per period (net after commission), with charts (recharts).
+
+### Delivered
+- **Order lifecycle** (FR-15): `/vendor/orders` lists the vendor's sub-orders with
+  contextual actions; `/vendor/orders/[id]` shows items, shipping, commission, payout.
+  Transitions enforced by `canTransition`: paid→{shipped,cancelled}, shipped→completed.
+  Cancelling (pre-ship) **restocks** items in the same transaction; completing marks the
+  vendor **payout as paid**.
+- **Revenue & payout** (FR-16): `/vendor/payouts` — 30-day totals (sales, commission,
+  pending/paid payout), a **recharts** area chart (sales vs net payout), and a payout
+  ledger table. Dashboard `/vendor` now shows revenue stats + the same chart.
+- **Services/domain:** `services/vendor-orders.ts` (scoped list/detail/status-update,
+  revenue rows, payouts), `domain/vendor-orders.ts` (`canTransition`, `shouldRestock`,
+  `aggregateDailyRevenue` — pure, unit-tested).
+- **recharts adopted** (deferred from M2) — and **lazy-loaded** via `next/dynamic`
+  (`ssr:false`) so it does not bloat the initial vendor-page bundle.
+
+### Verification evidence
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | ✅ 0 errors |
+| `pnpm lint` | ✅ 0 problems |
+| `pnpm test` | ✅ 69/69 (adds vendor-orders: transitions + revenue aggregation) |
+| `pnpm build` | ✅ 28 routes; shared JS 103 kB; **/vendor 108 kB, /vendor/payouts 104 kB** after lazy chart |
+| prod audit | ✅ 0 vulnerabilities |
+| contrast gate | ✅ 15 pairs, 0 failing AA |
+| parity | ⬆ 69.3 / 100 |
+
+**Runtime verification (`scripts/verify-m4.ts`):**
+- lifecycle: new sub-order `paid` → ship → `shipped` → complete → `completed`;
+  payout flips to `paid` on completion. ✅
+- ownership: another vendor **cannot** update the sub-order (`StatusError`). ✅
+- cancel restock: stock 38→40 (+2) on cancel. ✅
+- revenue: 30-point series; non-cancelled orders counted; payout total = gross − commission. ✅
+
+**HTTP smoke:** `/vendor`, `/vendor/orders`, `/vendor/payouts` = 200 for vendor; anon & buyer = 307.
+
+### Notes / decisions
+- **Performance guardrail:** recharts pulled `/vendor` to 234 kB initially; lazy-loading
+  the chart via `next/dynamic` cut it to **108 kB** (and `/vendor/payouts` to 104 kB) —
+  all routes now < 180 kB.
+- Revenue excludes cancelled sub-orders; only in-window rows are aggregated so totals
+  always equal the chart's series sum.
+
+### Next (M5 — Admin)
+Approve/suspend vendors (already seeded in M1), manage categories, monitor all orders,
+platform GMV & commission dashboard.
+

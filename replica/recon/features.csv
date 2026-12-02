@@ -23,12 +23,12 @@ Order split per vendor into sub-orders,checkout,must,yes,yes,M3 (verified)
 Per-item platform commission calculated,checkout,must,yes,yes,M3 (verified)
 Vendor payout recorded as pending,checkout,must,yes,yes,M3 (verified)
 Buyer orders page + detail,orders,must,yes,yes,M3 (detail with sub-orders)
-Order status tracking,orders,must,yes,partial,M3: statuses shown; vendor/admin transitions in M4/M5
+Order status tracking,orders,must,yes,yes,M4 (vendor transitions; buyer sees status)
 Review product after order completed,reviews,should,yes,no,FR-13
 Vendor product CRUD,vendor,must,yes,yes,M2 (tanstack table + RHF forms)
 Product image upload via URL,vendor,must,yes,yes,M2
-Vendor manages incoming orders (status transitions),vendor,must,yes,no,FR-15
-Vendor revenue and payout (net after commission),vendor,must,yes,no,FR-16
+Vendor manages incoming orders (status transitions),vendor,must,yes,yes,"M4 (paid->shipped->completed/cancelled, restock on cancel)"
+Vendor revenue and payout (net after commission),vendor,must,yes,yes,M4 (recharts trend + payout detail)
 Admin approve/suspend vendor + vendor list,admin,must,yes,yes,FR-17 (M1)
 Admin manage categories,admin,must,yes,no,FR-18
 Admin monitor orders,admin,must,yes,no,FR-18
