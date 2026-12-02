@@ -561,13 +561,9 @@ smoke tests, screenshots, case study.
 
 ### Pending (needs owner credentials)
 Live deploy requires the owner's Neon + Netlify accounts (no CLI/token on this machine, and
-`netlify status` shows "not logged in"). To finish M9:
-1. Create Neon project (US-East) + run `scripts/seed-remote.ps1 -DatabaseUrl <neon>`.
-2. Create GitHub repo `juwindardev-debug/lumora`, `git push -u origin main`.
-3. Netlify: new site from repo, set env (DATABASE_URL/AUTH_SECRET/AUTH_URL/PLATFORM_COMMISSION_BPS)
-   in "Live app", deploy, set Public.
-4. `scripts/smoke-live.ps1 -BaseUrl <url>` → expect SMOKE PASSED; measure LCP/TTFB.
-5. (Optional) re-capture screenshots against the live URL.
+`netlify status` shows "not logged in"). **Chosen path: owner deploys manually, guided by
+JDS (see docs/10-deploy-guide.md).** Once the live URL is provided, JDS runs
+`scripts/smoke-live.ps1`, measures LCP/TTFB, re-captures screenshots, and records the URL here.
 
 ### Verification evidence (local, production build)
 | Check | Result |
