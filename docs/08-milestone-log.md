@@ -433,3 +433,62 @@ landing; app pages must not load them.
 ### Next (M7 — Reviews/Wishlist + i18n)
 Review after completed order, wishlist, bilingual ID/EN (next-intl), dark/light (next-themes).
 
+---
+
+## M7 — Reviews / Wishlist + i18n + Theme ✅
+
+**Goal:** review after a completed order, wishlist, bilingual ID/EN (next-intl),
+dark/light (next-themes).
+
+### Delivered
+- **Reviews**: buyers can review a product only from a **completed** sub-order and only
+  once. `services/reviews.ts` (listReviewable, hasCompletedOrder, hasReviewed, createReview,
+  productRating). Review dialog on the order detail page (star picker + textarea); reviews
+  render on the product page (rating aggregate already shown via `RatingStars`).
+- **Wishlist**: `services/wishlist.ts` (toggle/remove/list/isWishlisted) + heart button on
+  the product page + remove on `/account/wishlist` (thumb, price, link).
+- **Dark/light (next-themes)**: `ThemeProvider` (attribute="class", **default dark**),
+  `ThemeToggle` in the header. Light theme = warm-ivory palette via `.light` overrides in
+  `globals.css`; **AA-verified** (`replica/design/tokens-light.json`). Gate + CI now check
+  **both** themes.
+- **i18n (next-intl, cookie-based, no URL routing)**: `src/i18n/request.ts` (locale from
+  `locale` cookie, default `id`), `next.config.ts` wrapped with the plugin, root layout
+  provides `NextIntlClientProvider`. Message catalogs `src/i18n/messages/{id,en}.json`.
+  **Language switcher** (`LocaleSwitcher`, sets cookie + refresh). `<html lang>` follows the
+  active locale.
+- **Translated customer surfaces** (ID + EN): store header/footer, home, shop + filters,
+  product, cart, checkout, login/register, account orders (list + detail), review dialog,
+  wishlist, and app-shell nav labels.
+
+### Verification evidence
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | ✅ 0 errors |
+| `pnpm lint` | ✅ 0 problems |
+| `pnpm test` | ✅ 80/80 (adds review-validator) |
+| `pnpm build` | ✅ 28 routes (all dynamic — cookie i18n); shared 103 kB |
+| prod audit | ✅ 0 vulnerabilities |
+| contrast gate | ✅ dark **and** light: 15 pairs, 0 failing AA each |
+| parity | ⬆ 89.7 / 100 |
+
+**Runtime verification (`scripts/verify-m7.ts`):**
+- 3 reviewable products from completed orders; create review works; rating count 0→1;
+  duplicate review blocked; reviewed product leaves the reviewable list; ineligible product
+  blocked. ✅
+- Wishlist toggle on→off reflected in `isWishlisted`. ✅
+
+**i18n smoke (real HTTP):**
+- default `/` → `<html lang="id">`, "Paling Dihargai" present.
+- with `locale=en` cookie → `<html lang="en">`, "Most Loved" + "Explore Catalog" present.
+- `/login` renders; `/account/wishlist`, `/account/orders`, `/account/orders/[id]` = 200.
+
+### Notes / decisions
+- **Cookie-based i18n** (no `[locale]` URL segment) keeps existing routes/tests stable and
+  avoids a large restructure; the switcher sets a 1-year cookie and refreshes.
+- Admin/vendor dashboards stay Indonesian for now (internal ops surfaces); the i18n infra is
+  in place to extend them later. Recorded as a partial on the "all UI text ID/EN" item.
+- Light palette deepened the gold accent (L 0.52) so gold-on-ivory still passes AA.
+
+### Next (M8 — Hardening & QA)
+CSP/a11y sweep, E2E (Playwright + axe), perf budget checks, security review, audit.
+

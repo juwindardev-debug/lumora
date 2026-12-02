@@ -1,19 +1,21 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { AuthCard } from "@/components/auth/auth-card";
 import { LoginForm } from "./login-form";
 
-export const metadata = { title: "Masuk" };
+export const metadata = { title: "Sign in" };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const t = await getTranslations("auth");
   return (
     <AuthCard
-      title="Masuk ke Lumora"
-      subtitle="Belanja kurasi terbaik, atau kelola toko Anda."
+      title={t("loginTitle")}
+      subtitle={t("loginSubtitle")}
       footer={
         <span>
-          Belum punya akun?{" "}
+          {t("noAccount")}{" "}
           <Link href="/register" className="text-gold hover:underline">
-            Daftar
+            {t("register")}
           </Link>
         </span>
       }

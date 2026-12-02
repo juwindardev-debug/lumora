@@ -1,0 +1,82 @@
+{
+  "color": {
+    "bg": "#faf8f5",
+    "surface": "#f4f1ed",
+    "surface-2": "#eae7e2",
+    "border": "#d4d1ca",
+    "border-strong": "#868073",
+    "fg": "#191a24",
+    "muted": "#53555e",
+    "gold": "#925b00",
+    "gold-foreground": "#fdfcf8",
+    "violet": "#7541b8",
+    "success": "#137738",
+    "info": "#0062a1",
+    "warning": "#975800",
+    "danger": "#c2272d"
+  },
+  "pairs": [
+    [
+      "fg",
+      "bg"
+    ],
+    [
+      "fg",
+      "surface"
+    ],
+    [
+      "fg",
+      "surface-2"
+    ],
+    [
+      "muted",
+      "bg"
+    ],
+    [
+      "muted",
+      "surface"
+    ],
+    [
+      "gold",
+      "bg"
+    ],
+    [
+      "gold",
+      "surface"
+    ],
+    [
+      "gold-foreground",
+      "gold"
+    ],
+    [
+      "violet",
+      "bg"
+    ],
+    [
+      "success",
+      "bg"
+    ],
+    [
+      "info",
+      "bg"
+    ],
+    [
+      "warning",
+      "bg"
+    ],
+    [
+      "danger",
+      "bg"
+    ],
+    [
+      "border-strong",
+      "bg",
+      "ui"
+    ],
+    [
+      "gold",
+      "bg",
+      "ui"
+    ]
+  ]
+}

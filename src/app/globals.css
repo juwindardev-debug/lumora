@@ -45,6 +45,36 @@
   color-scheme: dark;
 }
 
+/*
+ * Light theme ("warm ivory"). next-themes adds `.light` on <html>. Only the
+ * @theme tokens are overridden; utilities like bg-surface/text-fg follow.
+ * AA-verified by replica/design/tokens-light.json (contrast gate).
+ */
+.light {
+  color-scheme: light;
+  --color-bg: oklch(0.98 0.004 85);
+  --color-surface: oklch(0.96 0.006 85);
+  --color-surface-2: oklch(0.93 0.008 85);
+  --color-border: oklch(0.86 0.01 85);
+  --color-border-strong: oklch(0.6 0.02 85);
+  --color-fg: oklch(0.22 0.02 280);
+  --color-muted: oklch(0.45 0.015 280);
+  --color-gold: oklch(0.52 0.12 72);
+  --color-gold-foreground: oklch(0.99 0.005 85);
+  --color-violet: oklch(0.5 0.18 300);
+  --color-success: oklch(0.5 0.13 150);
+  --color-info: oklch(0.48 0.13 245);
+  --color-warning: oklch(0.52 0.13 70);
+  --color-danger: oklch(0.53 0.19 25);
+}
+
+.light .text-gold-gradient {
+  background: linear-gradient(120deg, oklch(0.5 0.12 70), oklch(0.42 0.11 60));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 * {
   border-color: var(--color-border);
 }

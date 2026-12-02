@@ -15,7 +15,7 @@ Product price + simple variants,product,must,yes,partial,M2: price yes; variants
 Product reviews and rating display,product,must,yes,yes,M2 (rating aggregate + tabs)
 Add to cart from product page,product,must,yes,no,FR-06
 Vendor store page (profile + products),storefront,must,yes,yes,M2
-Wishlist,wishlist,should,yes,no,FR-08
+Wishlist,wishlist,should,yes,yes,M7 (toggle + remove)
 Cross-vendor cart with qty change and remove,cart,must,yes,yes,M3
 Checkout with shipping address,cart,must,yes,yes,M3
 Payment method selection (QRIS/card mock),cart,must,yes,yes,M3
@@ -24,7 +24,7 @@ Per-item platform commission calculated,checkout,must,yes,yes,M3 (verified)
 Vendor payout recorded as pending,checkout,must,yes,yes,M3 (verified)
 Buyer orders page + detail,orders,must,yes,yes,M3 (detail with sub-orders)
 Order status tracking,orders,must,yes,yes,M4 (vendor transitions; buyer sees status)
-Review product after order completed,reviews,should,yes,no,FR-13
+Review product after order completed,reviews,should,yes,yes,M7 (eligibility + once-only verified)
 Vendor product CRUD,vendor,must,yes,yes,M2 (tanstack table + RHF forms)
 Product image upload via URL,vendor,must,yes,yes,M2
 Vendor manages incoming orders (status transitions),vendor,must,yes,yes,"M4 (paid->shipped->completed/cancelled, restock on cancel)"
@@ -33,8 +33,8 @@ Admin approve/suspend vendor + vendor list,admin,must,yes,yes,FR-17 (M1)
 Admin manage categories,admin,must,yes,yes,"M5 (CRUD, delete -> product category null)"
 Admin monitor orders,admin,must,yes,yes,M5
 Admin total platform commission and GMV,admin,must,yes,yes,M5 (dashboard + recharts)
-Bilingual UI ID/EN,i18n,must,yes,no,FR-19
-Dark/light theme default dark,i18n,must,yes,no,FR-19
+Bilingual UI ID/EN,i18n,must,yes,yes,M7 (next-intl cookie-based; customer surfaces)
+Dark/light theme default dark,i18n,must,yes,yes,M7 (next-themes; light palette AA-gated)
 Audit log of sensitive actions,security,must,yes,partial,FR-20 (M1: register/apply/approve/suspend logged)
 Landing LCP under 2.5s with 3D lazy+fallback,performance,must,yes,partial,M6: 3D lazy+fallback & no heavy initial JS; LCP measured at deploy (M9)
 WCAG 2.2 AA contrast maintained,a11y,must,yes,no,NFR-02
@@ -47,4 +47,4 @@ Stock decrements exactly and oversell is rejected with rollback,checkout,must,ye
 Vendor can only edit own products (403 otherwise),rbac,must,yes,yes,M2 (service-level scoping verified)
 Admin approval enables vendor selling,admin,must,yes,yes,AC-04 (M1 DB-backed)
 Landing 3D is lazy-loaded with fallback and stays fast,performance,must,yes,yes,M6 (verified: no three/gsap/lenis in initial JS)
-All UI text available in ID and EN,i18n,must,yes,no,AC-06
+All UI text available in ID and EN,i18n,must,yes,partial,M7: customer surfaces translated; admin/vendor dashboards keep ID (extensible)

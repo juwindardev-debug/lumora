@@ -42,10 +42,11 @@ const ICONS: Record<string, LucideIcon> = {
 export interface AppShellProps {
   user: { name: string; email: string; role: string };
   nav: NavItem[];
+  viewStoreLabel?: string;
   children: React.ReactNode;
 }
 
-export function AppShell({ user, nav, children }: AppShellProps) {
+export function AppShell({ user, nav, viewStoreLabel = "Lihat toko", children }: AppShellProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const isActive = (href: string) =>
@@ -119,7 +120,7 @@ export function AppShell({ user, nav, children }: AppShellProps) {
               href="/"
               className="flex items-center gap-2 rounded-[var(--radius-md)] px-3 py-2 text-sm text-muted hover:bg-surface hover:text-fg"
             >
-              <Users className="h-4 w-4" aria-hidden /> Lihat toko
+              <Users className="h-4 w-4" aria-hidden /> {viewStoreLabel}
             </Link>
           </div>
         </aside>

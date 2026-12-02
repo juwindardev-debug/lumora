@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { desc, eq, inArray } from "drizzle-orm";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -8,37 +9,28 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
-export const metadata = { title: "Pesanan Saya" };
+export const metadata = { title: "My Orders" };
 
 export default async function AccountOrdersPage() {
+  const t = await getTranslations("orders");
   const session = await requireUser("/account/orders");
 
-  const rows = await db
-    .select()
-    .from(orders)
-    .where(eq(orders.userId, session.user.id))
-    .orderBy(desc(orders.createdAt));
-
+  const rows = await db.select().from(orders).where(eq(orders.userId, session.user.id)).orderBy(desc(orders.createdAt));
   const orderIds = rows.map((o) => o.id);
-  const subs = orderIds.length
-    ? await db.select().from(subOrders).where(inArray(subOrders.orderId, orderIds))
-    : [];
+  const subs = orderIds.length ? await db.select().from(subOrders).where(inArray(subOrders.orderId, orderIds)) : [];
   const subsByOrder = new Map<string, number>();
   for (const s of subs) subsByOrder.set(s.orderId, (subsByOrder.get(s.orderId) ?? 0) + 1);
 
   return (
     <div>
-      <PageHeader
-        title="Pesanan Saya"
-        description="Riwayat pesanan Anda. Setiap pesanan lintas-vendor dipecah menjadi sub-pesanan per toko."
-      />
+      <PageHeader title={t("title")} description={t("subtitle")} />
 
       {rows.length === 0 ? (
         <Card>
           <p className="text-sm text-muted">
-            Belum ada pesanan.{" "}
+            {t("empty")}{" "}
             <Link href="/shop" className="text-gold hover:underline">
-              Mulai belanja
+              {t("browse")}
             </Link>
             .
           </p>
@@ -51,14 +43,10 @@ export default async function AccountOrdersPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-sm text-fg">{o.number}</span>
-                    <Badge tone={o.status === "paid" ? "success" : o.status === "cancelled" ? "danger" : "warning"}>
-                      {o.status}
-                    </Badge>
+                    <Badge tone={o.status === "paid" ? "success" : o.status === "cancelled" ? "danger" : "warning"}>{o.status}</Badge>
                   </div>
                   <p className="mt-1 text-sm text-muted">
-                    {o.createdAt.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
-                    {" · "}
-                    {subsByOrder.get(o.id) ?? 0} sub-pesanan
+                    {o.createdAt.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })} · {t("suborders", { count: subsByOrder.get(o.id) ?? 0 })}
                   </p>
                 </div>
                 <div className="text-right">

@@ -1,17 +1,19 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { StoreHeader, StoreFooter } from "@/components/store/store-header";
 import { CatalogControls, ClearSearchChip } from "@/components/catalog/catalog-controls";
 import { ProductCard } from "@/components/catalog/product-card";
 import { listCategories, listProducts } from "@/lib/services/catalog";
 import { catalogParamsToQuery, parseCatalogParams } from "@/lib/domain/catalog";
 
-export const metadata = { title: "Katalog" };
+export const metadata = { title: "Catalog" };
 
 export default async function ShopPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const t = await getTranslations("shop");
   const sp = await searchParams;
   const params = parseCatalogParams(sp);
   const [{ items, total, page, totalPages }, categories] = await Promise.all([
@@ -19,17 +21,16 @@ export default async function ShopPage({
     listCategories(),
   ]);
 
-  const buildPageHref = (p: number) =>
-    `/shop?${catalogParamsToQuery({ ...params, page: p })}`;
+  const buildPageHref = (p: number) => `/shop?${catalogParamsToQuery({ ...params, page: p })}`;
 
   return (
     <>
       <StoreHeader />
       <main className="mx-auto max-w-[1200px] px-4 py-8 md:px-6">
         <div className="mb-6 flex flex-col gap-2">
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-fg">Katalog</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-fg">{t("title")}</h1>
           <p className="text-sm text-muted">
-            {total} produk{params.q ? " untuk pencarian " : ""}
+            {params.q ? t("resultsFor", { count: total }) : t("results", { count: total })}{" "}
             <ClearSearchChip q={params.q} />
           </p>
         </div>
@@ -49,9 +50,9 @@ export default async function ShopPage({
           <div>
             {items.length === 0 ? (
               <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-12 text-center">
-                <p className="text-muted">Tidak ada produk yang cocok dengan filter Anda.</p>
+                <p className="text-muted">{t("empty")}</p>
                 <Link href="/shop" className="mt-3 inline-block text-sm text-gold hover:underline">
-                  Reset filter
+                  {t("reset")}
                 </Link>
               </div>
             ) : (
@@ -63,27 +64,21 @@ export default async function ShopPage({
             )}
 
             {totalPages > 1 ? (
-              <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Paginasi">
+              <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Pagination">
                 <Link
                   href={buildPageHref(page - 1)}
                   aria-disabled={page <= 1}
-                  className={`rounded-full border border-border-strong px-4 py-1.5 text-sm ${
-                    page <= 1 ? "pointer-events-none opacity-40" : "hover:bg-surface"
-                  }`}
+                  className={`rounded-full border border-border-strong px-4 py-1.5 text-sm ${page <= 1 ? "pointer-events-none opacity-40" : "hover:bg-surface"}`}
                 >
-                  Sebelumnya
+                  {t("prev")}
                 </Link>
-                <span className="px-2 text-sm text-muted">
-                  Halaman {page} / {totalPages}
-                </span>
+                <span className="px-2 text-sm text-muted">{t("page", { page, total: totalPages })}</span>
                 <Link
                   href={buildPageHref(page + 1)}
                   aria-disabled={page >= totalPages}
-                  className={`rounded-full border border-border-strong px-4 py-1.5 text-sm ${
-                    page >= totalPages ? "pointer-events-none opacity-40" : "hover:bg-surface"
-                  }`}
+                  className={`rounded-full border border-border-strong px-4 py-1.5 text-sm ${page >= totalPages ? "pointer-events-none opacity-40" : "hover:bg-surface"}`}
                 >
-                  Berikutnya
+                  {t("next")}
                 </Link>
               </nav>
             ) : null}

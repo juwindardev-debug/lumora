@@ -18,10 +18,18 @@ $root = Split-Path -Parent $PSScriptRoot
 $py = "py"
 
 Write-Host "==> [1/2] Contrast gate (WCAG AA)" -ForegroundColor Cyan
-& $py "$root\replica\tools\contrast.py" "$root\replica\design\tokens.json"
-$contrastExit = $LASTEXITCODE
+$contrastFail = 0
+foreach ($theme in @("tokens.json", "tokens-light.json")) {
+    $tpath = "$root\replica\design\$theme"
+    if (Test-Path $tpath) {
+        Write-Host "  -- $theme --" -ForegroundColor DarkGray
+        & $py "$root\replica\tools\contrast.py" $tpath
+        if ($LASTEXITCODE -ne 0) { $contrastFail = 1 }
+    }
+}
+$contrastExit = $contrastFail
 if ($contrastExit -ne 0) {
-    Write-Host "CONTRAST GATE FAILED (exit $contrastExit)" -ForegroundColor Red
+    Write-Host "CONTRAST GATE FAILED" -ForegroundColor Red
 } else {
     Write-Host "contrast: OK" -ForegroundColor Green
 }

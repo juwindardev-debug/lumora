@@ -8,6 +8,7 @@ import { orderItems, orders, subOrders, vendors } from "@/lib/db/schema";
 
 export interface OrderDetailItem {
   id: string;
+  productId: string;
   productName: string;
   unitPriceCents: number;
   quantity: number;
@@ -72,6 +73,7 @@ export async function getOrderForBuyer(orderId: string, buyerId: string): Promis
     .select({
       id: orderItems.id,
       subOrderId: orderItems.subOrderId,
+      productId: orderItems.productId,
       productName: orderItems.productNameSnapshot,
       unitPriceCents: orderItems.unitPriceCents,
       quantity: orderItems.quantity,
@@ -86,6 +88,7 @@ export async function getOrderForBuyer(orderId: string, buyerId: string): Promis
     const arr = itemsBySub.get(it.subOrderId) ?? [];
     arr.push({
       id: it.id,
+      productId: it.productId,
       productName: it.productName,
       unitPriceCents: it.unitPriceCents,
       quantity: it.quantity,

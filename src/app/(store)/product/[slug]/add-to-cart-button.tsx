@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ShoppingBag, Check } from "lucide-react";
 import { addToCartAction } from "@/lib/actions/cart";
@@ -15,6 +16,7 @@ export function AddToCartButton({
   inStock: boolean;
   isLoggedIn: boolean;
 }) {
+  const t = useTranslations("product");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [done, setDone] = useState(false);
@@ -29,7 +31,7 @@ export function AddToCartButton({
       if (res?.error) {
         toast.error(res.error);
       } else {
-        toast.success(res?.success ?? "Ditambahkan ke keranjang.");
+        toast.success(res?.success ?? t("added"));
         setDone(true);
         setTimeout(() => setDone(false), 1500);
         router.refresh();
@@ -46,7 +48,7 @@ export function AddToCartButton({
     >
       <span className="inline-flex items-center justify-center gap-2">
         {done ? <Check className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
-        {!inStock ? "Stok Habis" : pending ? "Menambahkan…" : done ? "Ditambahkan" : "Tambah ke Keranjang"}
+        {!inStock ? t("outOfStock") : pending ? t("adding") : done ? t("added") : t("addToCart")}
       </span>
     </button>
   );

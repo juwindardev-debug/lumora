@@ -1,31 +1,39 @@
+import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth/session";
 import { type Role } from "@/lib/auth/permissions";
 import { AppShell, type NavItem } from "@/components/app/app-shell";
 
-const NAV_BY_ROLE: Record<Role, NavItem[]> = {
-  admin: [
-    { href: "/admin", label: "Dashboard" },
-    { href: "/admin/vendors", label: "Vendor" },
-    { href: "/admin/orders", label: "Pesanan" },
-    { href: "/admin/categories", label: "Kategori" },
-  ],
-  vendor: [
-    { href: "/vendor", label: "Dashboard" },
-    { href: "/vendor/products", label: "Produk" },
-    { href: "/vendor/orders", label: "Pesanan" },
-    { href: "/vendor/payouts", label: "Pendapatan" },
-  ],
-  customer: [
-    { href: "/account/orders", label: "Pesanan Saya" },
-    { href: "/account/wishlist", label: "Wishlist" },
-    { href: "/sell", label: "Mulai Berjualan" },
-  ],
-};
+async function navFor(role: Role): Promise<NavItem[]> {
+  const t = await getTranslations("navApp");
+  switch (role) {
+    case "admin":
+      return [
+        { href: "/admin", label: t("dashboard") },
+        { href: "/admin/vendors", label: t("vendors") },
+        { href: "/admin/orders", label: t("monitorOrders") },
+        { href: "/admin/categories", label: t("categories") },
+      ];
+    case "vendor":
+      return [
+        { href: "/vendor", label: t("dashboard") },
+        { href: "/vendor/products", label: t("products") },
+        { href: "/vendor/orders", label: t("orders") },
+        { href: "/vendor/payouts", label: t("payouts") },
+      ];
+    default:
+      return [
+        { href: "/account/orders", label: t("myOrders") },
+        { href: "/account/wishlist", label: t("wishlist") },
+        { href: "/sell", label: t("startSelling") },
+      ];
+  }
+}
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await requireUser();
   const role = session.user.role as Role;
-  const nav = NAV_BY_ROLE[role] ?? NAV_BY_ROLE.customer;
+  const nav = await navFor(role);
+  const t = await getTranslations("navApp");
 
   return (
     <AppShell
@@ -35,6 +43,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         role,
       }}
       nav={nav}
+      viewStoreLabel={t("viewStore")}
     >
       {children}
     </AppShell>
