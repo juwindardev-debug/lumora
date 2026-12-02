@@ -46,25 +46,27 @@ export default async function AccountOrdersPage() {
       ) : (
         <div className="space-y-3">
           {rows.map((o) => (
-            <Card key={o.id} className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-sm text-fg">{o.number}</span>
-                  <Badge tone={o.status === "paid" ? "success" : o.status === "cancelled" ? "danger" : "warning"}>
-                    {o.status}
-                  </Badge>
+            <Link key={o.id} href={`/account/orders/${o.id}`} className="block">
+              <Card className="flex flex-wrap items-center justify-between gap-4 transition-colors hover:border-gold/40">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-sm text-fg">{o.number}</span>
+                    <Badge tone={o.status === "paid" ? "success" : o.status === "cancelled" ? "danger" : "warning"}>
+                      {o.status}
+                    </Badge>
+                  </div>
+                  <p className="mt-1 text-sm text-muted">
+                    {o.createdAt.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
+                    {" · "}
+                    {subsByOrder.get(o.id) ?? 0} sub-pesanan
+                  </p>
                 </div>
-                <p className="mt-1 text-sm text-muted">
-                  {o.createdAt.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
-                  {" · "}
-                  {subsByOrder.get(o.id) ?? 0} sub-pesanan
-                </p>
-              </div>
-              <div className="text-right">
-                <div className="font-medium text-gold">{formatIDR(o.totalCents)}</div>
-                <div className="text-xs text-muted">{o.paymentMethod.toUpperCase()}</div>
-              </div>
-            </Card>
+                <div className="text-right">
+                  <div className="font-medium text-gold">{formatIDR(o.totalCents)}</div>
+                  <div className="text-xs text-muted">{o.paymentMethod.toUpperCase()}</div>
+                </div>
+              </Card>
+            </Link>
           ))}
         </div>
       )}

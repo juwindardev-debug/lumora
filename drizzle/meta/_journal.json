@@ -15,6 +15,20 @@
       "when": 1796177600000,
       "tag": "0001_constraints",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796186430386,
+      "tag": "0002_married_black_crow",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796186500000,
+      "tag": "0003_cart_constraints",
+      "breakpoints": true
     }
   ]
 }

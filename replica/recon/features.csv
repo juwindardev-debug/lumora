@@ -16,14 +16,14 @@ Product reviews and rating display,product,must,yes,yes,M2 (rating aggregate + t
 Add to cart from product page,product,must,yes,no,FR-06
 Vendor store page (profile + products),storefront,must,yes,yes,M2
 Wishlist,wishlist,should,yes,no,FR-08
-Cross-vendor cart with qty change and remove,cart,must,yes,no,FR-09
-Checkout with shipping address,cart,must,yes,no,FR-10
-Payment method selection (QRIS/card mock),cart,must,yes,no,FR-10
-Order split per vendor into sub-orders,checkout,must,yes,no,FR-11
-Per-item platform commission calculated,checkout,must,yes,no,FR-11
-Vendor payout recorded as pending,checkout,must,yes,no,FR-11
-Buyer orders page + detail,orders,must,yes,no,FR-12
-Order status tracking,orders,must,yes,no,FR-12
+Cross-vendor cart with qty change and remove,cart,must,yes,yes,M3
+Checkout with shipping address,cart,must,yes,yes,M3
+Payment method selection (QRIS/card mock),cart,must,yes,yes,M3
+Order split per vendor into sub-orders,checkout,must,yes,yes,M3 (verified)
+Per-item platform commission calculated,checkout,must,yes,yes,M3 (verified)
+Vendor payout recorded as pending,checkout,must,yes,yes,M3 (verified)
+Buyer orders page + detail,orders,must,yes,yes,M3 (detail with sub-orders)
+Order status tracking,orders,must,yes,partial,M3: statuses shown; vendor/admin transitions in M4/M5
 Review product after order completed,reviews,should,yes,no,FR-13
 Vendor product CRUD,vendor,must,yes,yes,M2 (tanstack table + RHF forms)
 Product image upload via URL,vendor,must,yes,yes,M2
@@ -39,11 +39,11 @@ Audit log of sensitive actions,security,must,yes,partial,FR-20 (M1: register/app
 Landing LCP under 2.5s with 3D lazy+fallback,performance,must,yes,no,NFR-01
 WCAG 2.2 AA contrast maintained,a11y,must,yes,no,NFR-02
 RBAC + Zod validation + rate limit + CSP + audit,security,must,yes,partial,NFR-03 (M1: RBAC+Zod+CSP+audit; rate limit in M8)
-Oversell guard on checkout,security,must,yes,no,NFR-03
-Atomic checkout (stock + order + suborder + commission consistent),data-integrity,must,yes,no,NFR-04
+Oversell guard on checkout,security,must,yes,yes,M3 (conditional decrement + rollback verified)
+Atomic checkout (stock + order + suborder + commission consistent),data-integrity,must,yes,yes,M3 (tx verified + rollback)
 Responsive layout + reduced-motion support,a11y,must,yes,no,NFR-05
-Checkout 2 products from 2 vendors -> 2 sub-orders with correct commission,checkout,must,yes,no,AC-01
-Stock decrements exactly and oversell is rejected with rollback,checkout,must,yes,no,AC-02
+Checkout 2 products from 2 vendors -> 2 sub-orders with correct commission,checkout,must,yes,yes,M3 (verified)
+Stock decrements exactly and oversell is rejected with rollback,checkout,must,yes,yes,M3 (verified)
 Vendor can only edit own products (403 otherwise),rbac,must,yes,yes,M2 (service-level scoping verified)
 Admin approval enables vendor selling,admin,must,yes,yes,AC-04 (M1 DB-backed)
 Landing 3D is lazy-loaded with fallback and stays fast,performance,must,yes,no,AC-05

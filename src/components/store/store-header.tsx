@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ShoppingBag, User, Store } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
 import { homeForRole, type Role } from "@/lib/auth/permissions";
+import { cartCount } from "@/lib/services/cart";
 import { SearchCommand } from "@/components/catalog/search-command";
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 
@@ -10,6 +11,7 @@ export async function StoreHeader() {
   const session = await getSession();
   const role = session?.user?.role as Role | undefined;
   const accountHref = role ? homeForRole(role) : "/login";
+  const count = session?.user ? await cartCount(session.user.id) : 0;
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur">
@@ -47,10 +49,15 @@ export async function StoreHeader() {
               <TooltipTrigger asChild>
                 <Link
                   href="/cart"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1.5 text-sm font-medium text-gold-foreground hover:opacity-90"
-                  aria-label="Keranjang"
+                  className="relative inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1.5 text-sm font-medium text-gold-foreground hover:opacity-90"
+                  aria-label={`Keranjang${count > 0 ? `, ${count} item` : ""}`}
                 >
                   <ShoppingBag className="h-4 w-4" aria-hidden />
+                  {count > 0 ? (
+                    <span className="absolute -right-1.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
+                      {count > 99 ? "99+" : count}
+                    </span>
+                  ) : null}
                 </Link>
               </TooltipTrigger>
               <TooltipContent>Keranjang belanja</TooltipContent>

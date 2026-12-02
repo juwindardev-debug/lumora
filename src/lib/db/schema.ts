@@ -290,6 +290,24 @@ export const wishlistItems = pgTable(
   (t) => [uniqueIndex("wishlist_user_product_uq").on(t.userId, t.productId)],
 );
 
+/* ---------------------------------- cart ----------------------------------- */
+export const cartItems = pgTable(
+  "cart_items",
+  {
+    id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    quantity: integer("quantity").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("cart_user_product_uq").on(t.userId, t.productId)],
+);
+
 /* -------------------------------- audit log -------------------------------- */
 export const auditLogs = pgTable(
   "audit_logs",
@@ -312,6 +330,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   orders: many(orders),
   reviews: many(reviews),
   wishlist: many(wishlistItems),
+  cart: many(cartItems),
 }));
 
 export const vendorsRelations = relations(vendors, ({ one, many }) => ({

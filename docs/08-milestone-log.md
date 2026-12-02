@@ -209,3 +209,63 @@ detail (gallery, price, reviews, add-to-cart), vendor store page.
 Cross-vendor cart, atomic checkout, order split per vendor into sub-orders, per-item
 commission, vendor payout rows, buyer orders + detail, order status.
 
+---
+
+## M3 — Cart & Checkout ✅
+
+**Goal:** cross-vendor cart, atomic checkout, order split per vendor into sub-orders,
+per-item commission, vendor payout rows, buyer orders + detail, order status.
+
+### Delivered
+- **Schema:** new `cart_items` table (unique per user+product, `quantity > 0` CHECK) —
+  migration `0002` (generated) + `0003_cart_constraints`.
+- **Cart** (`/cart`): grouped by vendor, qty steppers (clamped to stock), remove,
+  per-vendor availability badges, subtotal, guarded "Lanjut ke Checkout". Header shows a
+  live cart-count badge. Product page has a working **Add to cart** (login-aware).
+- **Checkout** (`/checkout`): shipping form + mock payment (QRIS/card), per-vendor order
+  preview with commission, redirects to `/cart` if empty/unavailable. Route kept at
+  **148 kB** (server-validated form, no RHF) to stay within the JS budget.
+- **Atomic checkout service** (`services/checkout.ts`, `placeOrder`): one transaction —
+  conditional stock decrement (`UPDATE ... WHERE stock >= qty`, throws + rolls back on
+  any shortfall), insert order → per-vendor sub_order + order_items (commission snapshot)
+  + payout, then clear the cart.
+- **Services/domain:** `services/cart.ts` (get/group/add/setQty/remove/clear/count),
+  `services/orders.ts` (buyer order detail), `domain/checkout.ts` (`planCheckout`,
+  `findOversold` — pure, unit-tested).
+- **Buyer orders**: list links to `/account/orders/[id]` detail — sub-orders with items,
+  commission, payout, shipping, totals.
+
+### Verification evidence
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | ✅ 0 errors |
+| `pnpm lint` | ✅ 0 problems |
+| `pnpm test` | ✅ 61/61 (money, permissions, validators, password, catalog, product, checkout, checkout-validator) |
+| `pnpm build` | ✅ 27 routes; shared JS **102 kB**; max route 170 kB; **/checkout 148 kB** |
+| prod audit | ✅ 0 vulnerabilities |
+| contrast gate | ✅ 15 pairs, 0 failing AA |
+| parity | ⬆ 64.1 / 100 (must-haves ~28/47) |
+
+**Runtime verification (`scripts/verify-m3.ts`):**
+- **AC-01** — cart with Kalung (Atelier, 10%) + Mangkuk×2 (Bima, 12%) →
+  **2 sub-orders**; Atelier 485000/48500/436500, Bima 330000/39600/290400;
+  payout = subtotal − commission everywhere; 2 payout rows; order total = Σ subtotals;
+  stock 14→13 and 40→38 (exact); cart cleared. ✅
+- **AC-02** — cart qty 2 but stock forced to 1 → `CheckoutError`; **no stock change,
+  no order created, cart preserved**. ✅
+- **NFR-04** — transaction with an unsatisfiable conditional decrement throws and
+  **rolls back** the earlier decrement (stock restored). ✅
+
+**HTTP smoke:** `/cart` anon 307, buyer empty 200; `/checkout` empty → 307 `/cart`;
+`/account/orders` & `/wishlist` 200.
+
+### Notes / decisions
+- Checkout form deliberately avoids react-hook-form to keep the route's JS small; the
+  same zod schema still validates server-side. RHF stays on the heavier vendor forms.
+- `cart_items` references products with `onDelete: cascade` (removing a product drops it
+  from carts). Orders snapshot names/prices so history survives product deletion.
+
+### Next (M4 — Vendor Dashboard)
+Vendor manages incoming orders (paid→shipped→completed/cancelled), revenue & payout
+detail per period (net after commission), with charts (recharts).
+

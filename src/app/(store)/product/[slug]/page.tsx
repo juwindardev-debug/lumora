@@ -7,8 +7,10 @@ import { RatingStars } from "@/components/catalog/rating-stars";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { getProductBySlug } from "@/lib/services/catalog";
+import { getSession } from "@/lib/auth/session";
 import { formatIDR } from "@/lib/domain/money";
 import { ProductGallery } from "./product-gallery";
+import { AddToCartButton } from "./add-to-cart-button";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -21,6 +23,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const product = await getProductBySlug(slug);
   if (!product || !product.isActive) notFound();
 
+  const session = await getSession();
+  const isLoggedIn = !!session?.user;
   const inStock = product.stock > 0;
 
   return (
@@ -84,16 +88,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             ) : null}
 
             <div className="mt-6">
-              <button
-                type="button"
-                disabled={!inStock}
-                className="w-full rounded-full bg-gold px-6 py-3 text-sm font-medium text-gold-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                title={inStock ? "Tambah ke keranjang (hadir di M3)" : "Stok habis"}
-              >
-                {inStock ? "Tambah ke Keranjang" : "Stok Habis"}
-              </button>
+              <AddToCartButton productId={product.id} inStock={inStock} isLoggedIn={isLoggedIn} />
               <p className="mt-2 text-center text-xs text-muted">
-                Keranjang & checkout aktif pada milestone M3.
+                Checkout aman — pesanan dipecah otomatis per vendor.
               </p>
             </div>
           </div>
