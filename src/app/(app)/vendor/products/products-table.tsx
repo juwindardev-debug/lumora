@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   createColumnHelper,
   flexRender,
@@ -27,6 +28,7 @@ import {
 const col = createColumnHelper<VendorProductRow>();
 
 export function ProductsTable({ rows }: { rows: VendorProductRow[] }) {
+  const t = useTranslations("vendorApp");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [toDelete, setToDelete] = useState<VendorProductRow | null>(null);
@@ -35,7 +37,7 @@ export function ProductsTable({ rows }: { rows: VendorProductRow[] }) {
     startTransition(async () => {
       const res = await toggleProductActiveAction(row.id, !row.isActive);
       if (res?.error) toast.error(res.error);
-      else toast.success(res?.success ?? "Diperbarui");
+      else toast.success(res?.success ?? "OK");
       router.refresh();
     });
 
@@ -45,7 +47,7 @@ export function ProductsTable({ rows }: { rows: VendorProductRow[] }) {
     startTransition(async () => {
       const res = await deleteProductAction(target.id);
       if (res?.error) toast.error(res.error);
-      else toast.success(res?.success ?? "Dihapus");
+      else toast.success(res?.success ?? "OK");
       setToDelete(null);
       router.refresh();
     });
@@ -54,7 +56,7 @@ export function ProductsTable({ rows }: { rows: VendorProductRow[] }) {
   const columns = useMemo(
     () => [
       col.accessor("name", {
-        header: "Produk",
+        header: t("tblProduct"),
         cell: (info) => (
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-surface-2">
@@ -71,21 +73,21 @@ export function ProductsTable({ rows }: { rows: VendorProductRow[] }) {
         ),
       }),
       col.accessor("categoryName", {
-        header: "Kategori",
+        header: t("tblCategory"),
         cell: (info) => <span className="text-muted">{info.getValue() ?? "—"}</span>,
       }),
       col.accessor("priceCents", {
-        header: "Harga",
+        header: t("tblPrice"),
         cell: (info) => <span className="tabular-nums text-fg">{formatIDR(info.getValue())}</span>,
       }),
       col.accessor("stock", {
-        header: "Stok",
+        header: t("tblStock"),
         cell: (info) => <span className="tabular-nums text-muted">{info.getValue()}</span>,
       }),
       col.accessor("isActive", {
-        header: "Status",
+        header: t("tblStatus"),
         cell: (info) =>
-          info.getValue() ? <Badge tone="success">Aktif</Badge> : <Badge tone="neutral">Nonaktif</Badge>,
+          info.getValue() ? <Badge tone="success">{t("active")}</Badge> : <Badge tone="neutral">{t("inactive")}</Badge>,
       }),
       col.display({
         id: "actions",
@@ -94,19 +96,13 @@ export function ProductsTable({ rows }: { rows: VendorProductRow[] }) {
           const row = info.row.original;
           return (
             <div className="flex items-center justify-end gap-1">
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={pending}
-                onClick={() => toggle(row)}
-                title={row.isActive ? "Nonaktifkan" : "Aktifkan"}
-              >
-                {row.isActive ? "Nonaktifkan" : "Aktifkan"}
+              <Button size="sm" variant="ghost" disabled={pending} onClick={() => toggle(row)}>
+                {row.isActive ? t("deactivate") : t("activate")}
               </Button>
               <Link
                 href={`/vendor/products/${row.id}/edit`}
                 className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg"
-                aria-label={`Edit ${row.name}`}
+                aria-label={`${t("editProduct")}: ${row.name}`}
               >
                 <Pencil className="h-4 w-4" />
               </Link>
@@ -114,7 +110,7 @@ export function ProductsTable({ rows }: { rows: VendorProductRow[] }) {
                 type="button"
                 onClick={() => setToDelete(row)}
                 className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-danger/10 hover:text-danger"
-                aria-label={`Hapus ${row.name}`}
+                aria-label={`${t("delete")}: ${row.name}`}
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -123,7 +119,7 @@ export function ProductsTable({ rows }: { rows: VendorProductRow[] }) {
         },
       }),
     ],
-    [pending], // eslint-disable-line react-hooks/exhaustive-deps
+    [pending, t], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   const table = useReactTable({
@@ -139,7 +135,7 @@ export function ProductsTable({ rows }: { rows: VendorProductRow[] }) {
           href="/vendor/products/new"
           className="inline-flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-sm font-medium text-gold-foreground hover:opacity-90"
         >
-          <Plus className="h-4 w-4" /> Produk Baru
+          <Plus className="h-4 w-4" /> {t("newProduct")}
         </Link>
       </div>
 
@@ -160,7 +156,7 @@ export function ProductsTable({ rows }: { rows: VendorProductRow[] }) {
             {table.getRowModel().rows.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="px-4 py-12 text-center text-muted">
-                  Belum ada produk. Klik “Produk Baru” untuk menambah.
+                  {t("emptyProducts")}
                 </td>
               </tr>
             ) : (
@@ -180,18 +176,16 @@ export function ProductsTable({ rows }: { rows: VendorProductRow[] }) {
 
       <Dialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <DialogContent>
-          <DialogTitle>Hapus produk?</DialogTitle>
-          <DialogDescription>
-            “{toDelete?.name}” akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.
-          </DialogDescription>
+          <DialogTitle>{t("deleteTitle")}</DialogTitle>
+          <DialogDescription>{t("deleteDesc", { name: toDelete?.name ?? "" })}</DialogDescription>
           <div className="mt-6 flex justify-end gap-2">
             <DialogClose asChild>
               <Button variant="secondary" size="sm">
-                Batal
+                {t("cancelBtn")}
               </Button>
             </DialogClose>
             <Button variant="danger" size="sm" onClick={confirmDelete} disabled={pending}>
-              Hapus
+              {t("delete")}
             </Button>
           </div>
         </DialogContent>

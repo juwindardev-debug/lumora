@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { eq, sql } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 import { requireActiveVendor } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { payouts, products } from "@/lib/db/schema";
@@ -11,9 +12,10 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { RevenueChartLazy as RevenueChart } from "@/components/vendor/revenue-chart-lazy";
 
-export const metadata = { title: "Dashboard Vendor" };
+export const metadata = { title: "Vendor Dashboard" };
 
 export default async function VendorDashboardPage() {
+  const t = await getTranslations("vendorApp");
   const { vendor } = await requireActiveVendor();
 
   const [productCount] = await db
@@ -30,19 +32,19 @@ export default async function VendorDashboardPage() {
   const revenue = aggregateDailyRevenue(revenueRows, 30);
 
   const stats = [
-    { label: "Produk", value: String(productCount?.n ?? 0) },
-    { label: "Sub-pesanan (30h)", value: String(revenue.totals.orders) },
-    { label: "Penjualan (30h)", value: formatIDR(revenue.totals.gross) },
-    { label: "Komisi platform", value: formatIDR(revenue.totals.commission) },
-    { label: "Pendapatan bersih", value: formatIDR(revenue.totals.payout) },
-    { label: "Payout tertunda", value: formatIDR(pendingPayout?.amount ?? 0) },
+    { label: t("statProducts"), value: String(productCount?.n ?? 0) },
+    { label: t("statSubOrders"), value: String(revenue.totals.orders) },
+    { label: t("statSales"), value: formatIDR(revenue.totals.gross) },
+    { label: t("statCommission"), value: formatIDR(revenue.totals.commission) },
+    { label: t("statNet"), value: formatIDR(revenue.totals.payout) },
+    { label: t("statPendingPayout"), value: formatIDR(pendingPayout?.amount ?? 0) },
   ];
 
   return (
     <div>
       <PageHeader
         title={vendor.name}
-        description="Ringkasan toko Anda — pesanan, pendapatan bersih, dan payout."
+        description={t("dashboardSub")}
         actions={<Badge tone={vendor.status === "active" ? "success" : "warning"}>{vendor.status}</Badge>}
       />
 
@@ -57,13 +59,13 @@ export default async function VendorDashboardPage() {
 
       <Card className="mt-4">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-lg font-semibold text-fg">Pendapatan 30 hari</h2>
+          <h2 className="font-display text-lg font-semibold text-fg">{t("revenue30")}</h2>
           <div className="flex items-center gap-4 text-xs text-muted">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full" style={{ background: "oklch(0.62 0.18 300)" }} /> Penjualan
+              <span className="h-2 w-2 rounded-full" style={{ background: "oklch(0.62 0.18 300)" }} /> {t("legendSales")}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-gold" /> Pendapatan bersih
+              <span className="h-2 w-2 rounded-full bg-gold" /> {t("legendNet")}
             </span>
           </div>
         </div>
@@ -72,13 +74,13 @@ export default async function VendorDashboardPage() {
 
       <div className="mt-4 flex flex-wrap gap-2">
         <Link href="/vendor/orders" className="rounded-full border border-border-strong px-4 py-2 text-sm hover:bg-surface">
-          Kelola pesanan
+          {t("manageOrders")}
         </Link>
         <Link href="/vendor/payouts" className="rounded-full border border-border-strong px-4 py-2 text-sm hover:bg-surface">
-          Lihat payout
+          {t("viewPayouts")}
         </Link>
         <Link href="/vendor/products" className="rounded-full border border-border-strong px-4 py-2 text-sm hover:bg-surface">
-          Kelola produk
+          {t("manageProducts")}
         </Link>
       </div>
     </div>

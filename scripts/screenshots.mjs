@@ -113,5 +113,21 @@ await mshot("/", "15-mobile-landing", 2600);
 await mshot("/shop", "16-mobile-shop");
 await mshot("/product/kalung-bulan-emas", "17-mobile-product");
 
+// Light theme — app pages (authenticated) + shop
+async function lightShot(email, path, name) {
+  const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await c.addInitScript(() => localStorage.setItem("theme", "light"));
+  const p = await c.newPage();
+  if (email) await login(p, email, "Password123!");
+  await p.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+  await p.waitForTimeout(1800);
+  await p.screenshot({ path: `${OUT}/${name}.png` });
+  await c.close();
+  console.log("captured", name);
+}
+await lightShot(null, "/shop", "18-shop-light");
+await lightShot(DEMO.vendor.email, "/vendor", "19-vendor-dashboard-light");
+await lightShot(DEMO.admin.email, "/admin", "20-admin-dashboard-light");
+
 await browser.close();
 console.log("done ->", OUT);

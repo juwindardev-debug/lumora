@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/auth/session";
 import { platformStats, platformRevenueRows, topVendors } from "@/lib/services/admin";
 import { aggregateDailyRevenue } from "@/lib/domain/vendor-orders";
@@ -8,36 +9,31 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PlatformChartLazy as PlatformChart } from "@/components/admin/platform-chart-lazy";
 
-export const metadata = { title: "Dashboard Admin" };
+export const metadata = { title: "Admin Dashboard" };
 
 export default async function AdminDashboardPage() {
+  const t = await getTranslations("adminApp");
   await requireRole("admin");
-  const [stats, rows, top] = await Promise.all([
-    platformStats(),
-    platformRevenueRows(30),
-    topVendors(5),
-  ]);
-
-  // Reuse the pure aggregator: gmv == gross, commission == commission.
+  const [stats, rows, top] = await Promise.all([platformStats(), platformRevenueRows(30), topVendors(5)]);
   const rev = aggregateDailyRevenue(rows, 30);
 
   const cards = [
-    { label: "GMV", value: formatIDR(stats.gmv), tone: "gold" as const },
-    { label: "Komisi platform", value: formatIDR(stats.commission), tone: "success" as const },
-    { label: "Payout vendor", value: formatIDR(stats.payout) },
-    { label: "Pesanan", value: String(stats.orders) },
-    { label: "Vendor aktif", value: `${stats.vendors.active}/${stats.vendors.total}` },
-    { label: "Menunggu approval", value: String(stats.vendors.pending), tone: stats.vendors.pending > 0 ? ("warning" as const) : undefined },
+    { label: t("gmv"), value: formatIDR(stats.gmv), tone: "gold" as const },
+    { label: t("commission"), value: formatIDR(stats.commission), tone: "success" as const },
+    { label: t("payoutVendor"), value: formatIDR(stats.payout) },
+    { label: t("orders"), value: String(stats.orders) },
+    { label: t("activeVendors"), value: `${stats.vendors.active}/${stats.vendors.total}` },
+    { label: t("pendingApproval"), value: String(stats.vendors.pending), tone: stats.vendors.pending > 0 ? ("warning" as const) : undefined },
   ];
 
   return (
     <div>
       <PageHeader
         title="Dashboard Admin"
-        description="Ringkasan platform: GMV, komisi, pesanan, dan vendor."
+        description={t("dashboardSub")}
         actions={
           <Link href="/admin/vendors" className="rounded-full border border-border-strong px-4 py-2 text-sm hover:bg-surface">
-            Kelola vendor
+            {t("manageVendors")}
           </Link>
         }
       />
@@ -57,13 +53,13 @@ export default async function AdminDashboardPage() {
       <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_320px]">
         <Card>
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold text-fg">GMV & komisi (30 hari)</h2>
+            <h2 className="font-display text-lg font-semibold text-fg">{t("chartTitle")}</h2>
             <div className="flex items-center gap-4 text-xs text-muted">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full" style={{ background: "oklch(0.62 0.18 300)" }} /> GMV
+                <span className="h-2 w-2 rounded-full" style={{ background: "oklch(0.62 0.18 300)" }} /> {t("legendGmv")}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-gold" /> Komisi
+                <span className="h-2 w-2 rounded-full bg-gold" /> {t("legendCommission")}
               </span>
             </div>
           </div>
@@ -71,7 +67,7 @@ export default async function AdminDashboardPage() {
         </Card>
 
         <Card>
-          <h2 className="mb-3 font-display text-lg font-semibold text-fg">Top vendor</h2>
+          <h2 className="mb-3 font-display text-lg font-semibold text-fg">{t("topVendor")}</h2>
           <ul className="space-y-3">
             {top.map((v, i) => (
               <li key={v.id} className="flex items-center justify-between gap-2 text-sm">
@@ -79,16 +75,16 @@ export default async function AdminDashboardPage() {
                   <span className="grid h-6 w-6 place-items-center rounded-full bg-surface-2 text-xs text-muted">{i + 1}</span>
                   <div>
                     <div className="font-medium text-fg">{v.name}</div>
-                    <div className="text-xs text-muted">{v.orders} sub-pesanan</div>
+                    <div className="text-xs text-muted">{t("subOrders", { count: v.orders })}</div>
                   </div>
                 </div>
                 <div className="text-right">
                   <div className="tabular-nums text-gold">{formatIDR(v.gmv)}</div>
-                  <div className="text-xs text-muted">komisi {formatIDR(v.commission)}</div>
+                  <div className="text-xs text-muted">{t("commissionShort", { value: formatIDR(v.commission) })}</div>
                 </div>
               </li>
             ))}
-            {top.length === 0 ? <li className="text-sm text-muted">Belum ada data.</li> : null}
+            {top.length === 0 ? <li className="text-sm text-muted">{t("noData")}</li> : null}
           </ul>
         </Card>
       </div>

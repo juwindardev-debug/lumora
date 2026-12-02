@@ -99,6 +99,12 @@ More in [`docs/screenshots/`](docs/screenshots/).
 |---|---|---|
 | ![Mobile landing](docs/screenshots/15-mobile-landing.png) | ![Mobile shop](docs/screenshots/16-mobile-shop.png) | ![Mobile product](docs/screenshots/17-mobile-product.png) |
 
+**Light theme:**
+
+| | | |
+|---|---|---|
+| ![Shop light](docs/screenshots/18-shop-light.png) | ![Vendor light](docs/screenshots/19-vendor-dashboard-light.png) | ![Admin light](docs/screenshots/20-admin-dashboard-light.png) |
+
 ---
 
 ## Getting started (local)

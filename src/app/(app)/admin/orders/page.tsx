@@ -1,5 +1,6 @@
 import { format } from "date-fns";
 import { id as localeId } from "date-fns/locale";
+import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/auth/session";
 import { listAllOrders } from "@/lib/services/admin";
 import { formatIDR } from "@/lib/domain/money";
@@ -7,28 +8,29 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
-export const metadata = { title: "Pantau Pesanan" };
+export const metadata = { title: "Order Monitor" };
 
 function tone(status: string) {
   return status === "paid" ? "success" : status === "cancelled" ? "danger" : "warning";
 }
 
 export default async function AdminOrdersPage() {
+  const t = await getTranslations("adminApp");
   await requireRole("admin");
   const rows = await listAllOrders();
   const total = rows.reduce((s, r) => s + (r.status === "cancelled" ? 0 : r.totalCents), 0);
 
   return (
     <div>
-      <PageHeader title="Pantau Pesanan" description="Semua pesanan lintas vendor di platform." />
+      <PageHeader title={t("ordersTitle")} description={t("ordersDesc")} />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <Card>
-          <div className="text-xs uppercase tracking-wide text-muted">Total pesanan</div>
+          <div className="text-xs uppercase tracking-wide text-muted">{t("totalOrders")}</div>
           <div className="mt-1 font-display text-2xl font-semibold text-fg tabular-nums">{rows.length}</div>
         </Card>
         <Card>
-          <div className="text-xs uppercase tracking-wide text-muted">Nilai (non-cancelled)</div>
+          <div className="text-xs uppercase tracking-wide text-muted">{t("valueNonCancelled")}</div>
           <div className="mt-1 font-display text-2xl font-semibold text-gold tabular-nums">{formatIDR(total)}</div>
         </Card>
       </div>
@@ -38,19 +40,19 @@ export default async function AdminOrdersPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
-                <th className="px-4 py-3 font-medium">No. pesanan</th>
-                <th className="px-4 py-3 font-medium">Pembeli</th>
-                <th className="px-4 py-3 font-medium">Tanggal</th>
-                <th className="px-4 py-3 font-medium">Sub-order</th>
-                <th className="px-4 py-3 font-medium">Total</th>
-                <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3 font-medium">{t("colOrderNo")}</th>
+                <th className="px-4 py-3 font-medium">{t("colBuyer")}</th>
+                <th className="px-4 py-3 font-medium">{t("colDate")}</th>
+                <th className="px-4 py-3 font-medium">{t("colSubOrder")}</th>
+                <th className="px-4 py-3 font-medium">{t("colTotal")}</th>
+                <th className="px-4 py-3 font-medium">{t("colStatus")}</th>
               </tr>
             </thead>
             <tbody>
               {rows.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-muted">
-                    Belum ada pesanan.
+                    {t("emptyOrders")}
                   </td>
                 </tr>
               ) : (

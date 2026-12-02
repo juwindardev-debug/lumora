@@ -1,4 +1,5 @@
 import { desc, eq } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { users, vendors } from "@/lib/db/schema";
@@ -7,13 +8,14 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { VendorActions } from "./vendor-actions";
 
-export const metadata = { title: "Kelola Vendor" };
+export const metadata = { title: "Vendors" };
 
 function tone(status: string) {
   return status === "active" ? "success" : status === "suspended" ? "danger" : "warning";
 }
 
 export default async function AdminVendorsPage() {
+  const t = await getTranslations("adminApp");
   await requireRole("admin");
 
   const rows = await db
@@ -32,20 +34,17 @@ export default async function AdminVendorsPage() {
 
   return (
     <div>
-      <PageHeader
-        title="Vendor"
-        description="Setujui atau tangguhkan toko. Menyetujui toko mengaktifkan akses dasbor vendor bagi pemiliknya."
-      />
+      <PageHeader title={t("vendorsTitle")} description={t("vendorsDesc")} />
       <Card className="p-0">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
-                <th className="px-4 py-3 font-medium">Toko</th>
-                <th className="px-4 py-3 font-medium">Pemilik</th>
-                <th className="px-4 py-3 font-medium">Komisi</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Aksi</th>
+                <th className="px-4 py-3 font-medium">{t("colStore")}</th>
+                <th className="px-4 py-3 font-medium">{t("colOwner")}</th>
+                <th className="px-4 py-3 font-medium">{t("colCommission")}</th>
+                <th className="px-4 py-3 font-medium">{t("colStatus")}</th>
+                <th className="px-4 py-3 font-medium">{t("colActions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -68,7 +67,7 @@ export default async function AdminVendorsPage() {
               {rows.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-8 text-center text-muted">
-                    Belum ada vendor.
+                    {t("emptyVendors")}
                   </td>
                 </tr>
               ) : null}

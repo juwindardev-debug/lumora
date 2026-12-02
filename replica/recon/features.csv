@@ -47,4 +47,4 @@ Stock decrements exactly and oversell is rejected with rollback,checkout,must,ye
 Vendor can only edit own products (403 otherwise),rbac,must,yes,yes,M2 (service-level scoping verified)
 Admin approval enables vendor selling,admin,must,yes,yes,AC-04 (M1 DB-backed)
 Landing 3D is lazy-loaded with fallback and stays fast,performance,must,yes,yes,M6 (verified: no three/gsap/lenis in initial JS)
-All UI text available in ID and EN,i18n,must,yes,partial,M7: customer surfaces translated; admin/vendor dashboards keep ID (extensible)
+All UI text available in ID and EN,i18n,must,yes,yes,M7+M9: customer + admin/vendor surfaces ID/EN
