@@ -375,3 +375,61 @@ Cinematic landing: lazy 3D hero (R3F + fallback), GSAP ScrollTrigger, Lenis, Mot
 marquee, featured grid. Performance guardrail: 3D/GSAP/Lenis only via dynamic import on the
 landing; app pages must not load them.
 
+---
+
+## M6 — Premium Landing ✅
+
+**Goal:** cinematic landing — lazy 3D hero (R3F + fallback), GSAP ScrollTrigger, Lenis,
+Motion, marquee, featured grid. Guardrail: 3D/GSAP/Lenis only via dynamic import on the
+landing; app pages must not load them.
+
+### Delivered
+- **3D hero** (`components/landing/hero-3d.tsx` + `hero-scene.tsx`): an icosahedron gold
+  "gem" that floats and parallax-tracks the pointer (R3F + drei `Float`). Loaded with
+  `next/dynamic({ ssr:false })`; **static gem fallback** renders on SSR/first paint, when
+  WebGL is unavailable, under `prefers-reduced-motion`, or if the scene throws
+  (`HeroErrorBoundary`). No external HDR/CDN — explicit lights only (robust offline).
+- **ScrollFX** (`components/landing/scroll-fx.tsx`): **GSAP ScrollTrigger** reveals
+  (`data-reveal`) + parallax (`data-parallax`) + **Lenis** smooth scroll driven by the GSAP
+  ticker. `gsap`/`ScrollTrigger`/`lenis` are imported **inside the effect** (dynamic) and
+  skipped entirely under reduced motion; full cleanup on unmount.
+- **Motion reveals** (`reveal.tsx`): `motion/react` `whileInView` with `useReducedMotion`.
+- **Marquee** (`marquee.tsx`): CSS-only infinite loop (cheap; auto-stopped by the global
+  reduced-motion rule).
+- **Landing redesign**: split hero (headline + CTA + 3D), marquee, category chips, "Paling
+  Dihargai" (reveal), **Vendor Unggulan** (new `listFeaturedVendors`), "Terbaru", and a
+  testimonial/CTA band. New `@keyframes lumora-marquee` in `globals.css`.
+- **Deps added:** `three`, `@react-three/fiber` (9.x, React 19), `@react-three/drei`,
+  `gsap`, `lenis`, `motion`, `@types/three` (dev). **prod audit: 0 vulnerabilities.**
+
+### Verification evidence
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | ✅ 0 errors |
+| `pnpm lint` | ✅ 0 problems |
+| `pnpm test` | ✅ 75/75 (adds motion-policy) |
+| `pnpm build` | ✅ 28 routes; landing `/` 196 kB; app pages 103–171 kB |
+| prod audit | ✅ 0 vulnerabilities (incl. three/fiber/drei/gsap/lenis/motion) |
+| contrast gate | ✅ 15 pairs, 0 failing AA |
+| parity | ⬆ 81.7 / 100 (37/47 must-haves) |
+
+**Performance guardrail — verified against the built output:**
+- Detected the heavy chunk files (three ≈ 384 kB, gsap ≈ 42–51 kB, lenis ≈ 22 kB).
+- Fetched real HTML for `/`, `/shop`, `/product/[slug]`, `/login` → **none** of those heavy
+  chunks appear in the initial `<script>` set (`heavyChunksInInitial = NONE` for all).
+  The 3D/GSAP/Lenis code is fetched lazily after mount; app pages never load it.
+- `/` renders hero headline, marquee, vendor section, "Paling Dihargai" and the **static
+  gem fallback** in SSR (good first paint / LCP), upgrading to 3D on the client.
+
+### Notes / decisions
+- Removed drei `<Environment preset>` — it fetches an external HDR from a CDN at runtime
+  (fragile offline / extra network). Explicit lights give the same look, fully self-hosted.
+- `motion` is in the landing's initial bundle (used by `Reveal`), but its token marker
+  didn't surface in the scan; three/gsap/lenis are all deferred. If needed later, `Reveal`
+  can be lazy too — but the landing bundle (196 kB) is acceptable and app pages are unaffected.
+- Reduced motion + no-WebGL both degrade gracefully to the static hero; scroll effects are
+  skipped (never forced on users).
+
+### Next (M7 — Reviews/Wishlist + i18n)
+Review after completed order, wishlist, bilingual ID/EN (next-intl), dark/light (next-themes).
+

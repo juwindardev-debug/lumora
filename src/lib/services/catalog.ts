@@ -292,3 +292,31 @@ export async function searchProducts(term: string, limit = 6) {
     .where(and(eq(products.isActive, true), eq(vendors.status, "active"), ilike(products.name, `%${q}%`)))
     .limit(limit);
 }
+
+export interface FeaturedVendor {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  logoUrl: string | null;
+  productCount: number;
+}
+
+/** Active vendors with product counts, ordered by catalogue size. */
+export async function listFeaturedVendors(limit = 4): Promise<FeaturedVendor[]> {
+  return db
+    .select({
+      id: vendors.id,
+      name: vendors.name,
+      slug: vendors.slug,
+      description: vendors.description,
+      logoUrl: vendors.logoUrl,
+      productCount: sql<number>`count(${products.id})::int`,
+    })
+    .from(vendors)
+    .leftJoin(products, and(eq(products.vendorId, vendors.id), eq(products.isActive, true)))
+    .where(eq(vendors.status, "active"))
+    .groupBy(vendors.id, vendors.name, vendors.slug, vendors.description, vendors.logoUrl)
+    .orderBy(desc(sql`count(${products.id})`))
+    .limit(limit);
+}

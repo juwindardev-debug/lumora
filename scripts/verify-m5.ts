@@ -1,9 +1,9 @@
-/**
+﻿/**
  * M5 verification: platform stats, category CRUD (delete -> product.categoryId null),
  * top vendors. Run: tsx scripts/verify-m5.ts
  */
 import "dotenv/config";
-import { and, eq, ne, sql } from "drizzle-orm";
+import { eq, ne, sql } from "drizzle-orm";
 import { db, client } from "../src/lib/db";
 import { categories, orders, products, subOrders, vendors } from "../src/lib/db/schema";
 import { platformStats, topVendors, listAllOrders } from "../src/lib/services/admin";
@@ -79,3 +79,4 @@ main()
   .finally(async () => {
     await client.end();
   });
+

@@ -90,3 +90,24 @@ body {
   background-clip: text;
   color: transparent;
 }
+
+/* Infinite marquee (CSS-only, GPU-cheap). Paused automatically by the
+   prefers-reduced-motion rule above (animation-duration ~0). */
+@keyframes lumora-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: lumora-marquee 32s linear infinite;
+  will-change: transform;
+}
+
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}

@@ -4,8 +4,8 @@ Roles customer/vendor/admin,auth,must,yes,yes,FR-01 (M1)
 Vendor onboarding (apply -> pending),auth,must,yes,yes,FR-02 (M1)
 Admin approves vendor -> active,auth,must,yes,yes,FR-02 (M1)
 Server-side RBAC with vendor scoping,rbac,must,yes,yes,M2: per-product ownership enforced (verified)
-Cinematic landing with lazy 3D hero + static fallback,storefront,must,yes,partial,"M2: landing built (no 3D yet, 3D hero in M6)"
-Landing featured products + categories + featured vendors + CTA,storefront,must,yes,partial,M2: featured products+categories+CTA; 3D & vendor spotlight in M6
+Cinematic landing with lazy 3D hero + static fallback,storefront,must,yes,yes,M6 (R3F lazy + static fallback + error boundary)
+Landing featured products + categories + featured vendors + CTA,storefront,must,yes,yes,M6
 Catalog product grid,storefront,must,yes,yes,M2
 Catalog filter by category/price/rating,storefront,must,yes,yes,M2
 Catalog search,storefront,must,yes,yes,M2 (cmdk palette + /shop?q)
@@ -36,15 +36,15 @@ Admin total platform commission and GMV,admin,must,yes,yes,M5 (dashboard + recha
 Bilingual UI ID/EN,i18n,must,yes,no,FR-19
 Dark/light theme default dark,i18n,must,yes,no,FR-19
 Audit log of sensitive actions,security,must,yes,partial,FR-20 (M1: register/apply/approve/suspend logged)
-Landing LCP under 2.5s with 3D lazy+fallback,performance,must,yes,no,NFR-01
+Landing LCP under 2.5s with 3D lazy+fallback,performance,must,yes,partial,M6: 3D lazy+fallback & no heavy initial JS; LCP measured at deploy (M9)
 WCAG 2.2 AA contrast maintained,a11y,must,yes,no,NFR-02
 RBAC + Zod validation + rate limit + CSP + audit,security,must,yes,partial,NFR-03 (M1: RBAC+Zod+CSP+audit; rate limit in M8)
 Oversell guard on checkout,security,must,yes,yes,M3 (conditional decrement + rollback verified)
 Atomic checkout (stock + order + suborder + commission consistent),data-integrity,must,yes,yes,M3 (tx verified + rollback)
-Responsive layout + reduced-motion support,a11y,must,yes,no,NFR-05
+Responsive layout + reduced-motion support,a11y,must,yes,partial,M6: reduced-motion in 3D/scroll/reveal + responsive; final a11y sweep M8
 Checkout 2 products from 2 vendors -> 2 sub-orders with correct commission,checkout,must,yes,yes,M3 (verified)
 Stock decrements exactly and oversell is rejected with rollback,checkout,must,yes,yes,M3 (verified)
 Vendor can only edit own products (403 otherwise),rbac,must,yes,yes,M2 (service-level scoping verified)
 Admin approval enables vendor selling,admin,must,yes,yes,AC-04 (M1 DB-backed)
-Landing 3D is lazy-loaded with fallback and stays fast,performance,must,yes,no,AC-05
+Landing 3D is lazy-loaded with fallback and stays fast,performance,must,yes,yes,M6 (verified: no three/gsap/lenis in initial JS)
 All UI text available in ID and EN,i18n,must,yes,no,AC-06
