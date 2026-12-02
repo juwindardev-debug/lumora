@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { loginSchema, registerSchema } from "@/lib/validators/auth";
 import { logAudit } from "@/lib/services/audit";
+import { rateLimit, resetRateLimit } from "@/lib/rate-limit";
 import type { ActionResult } from "./types";
 
 export async function loginAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
@@ -18,11 +19,18 @@ export async function loginAction(_prev: ActionResult, formData: FormData): Prom
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Input tidak valid." };
 
+  // Rate limit per email (best-effort, per instance). 8 attempts / 10 min.
+  const emailKey = parsed.data.email.trim().toLowerCase();
+  const rl = rateLimit(`login:${emailKey}`, 8, 10 * 60_000);
+  if (!rl.ok) {
+    return { error: "Terlalu banyak percobaan. Coba lagi beberapa saat lagi." };
+  }
+
   // Resolve the role up-front so we can send the user to the right home.
   const [user] = await db
     .select({ role: users.role })
     .from(users)
-    .where(eq(users.email, parsed.data.email.trim().toLowerCase()))
+    .where(eq(users.email, emailKey))
     .limit(1);
 
   try {
@@ -35,6 +43,7 @@ export async function loginAction(_prev: ActionResult, formData: FormData): Prom
     if (error instanceof AuthError) return { error: "Email atau password salah." };
     throw error; // NEXT_REDIRECT — expected on success
   }
+  resetRateLimit(`login:${emailKey}`);
   return undefined;
 }
 
@@ -50,6 +59,10 @@ export async function registerAction(
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Input tidak valid." };
 
   const email = parsed.data.email.trim().toLowerCase();
+
+  // Rate limit registrations per email (best-effort, per instance).
+  const rl = rateLimit(`register:${email}`, 5, 10 * 60_000);
+  if (!rl.ok) return { error: "Terlalu banyak percobaan. Coba lagi beberapa saat lagi." };
 
   const [existing] = await db
     .select({ id: users.id })

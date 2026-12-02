@@ -492,3 +492,46 @@ dark/light (next-themes).
 ### Next (M8 — Hardening & QA)
 CSP/a11y sweep, E2E (Playwright + axe), perf budget checks, security review, audit.
 
+---
+
+## M8 — Hardening & QA ✅
+
+**Goal:** CSP/a11y sweep, E2E (Playwright + axe), perf budget checks, security review, audit.
+
+### Delivered
+- **E2E suite** (`tests/e2e`, Playwright): storefront (public pages + catalog/product),
+  **purchase flow** (add 2 products from 2 vendors → checkout → order detail), **vendor**
+  ship action, **admin** dashboards, protected-route redirect, plus **axe accessibility**
+  scans (wcag2a/aa) on `/`, `/shop`, `/login`, `/register`, vendor dashboard.
+- **Rate limiting** (`src/lib/rate-limit.ts`, pure `decide()` + stateful `rateLimit()`):
+  applied to login (8/10min) and register (5/10min) per email — best-effort, per-instance.
+- **CSP hardened**: added `media-src`, `worker-src`, `manifest-src`, `frame-src 'none'`
+  on top of nonce + strict-dynamic. Security headers verified on a production build.
+- **Perf-budget guardrail** (`scripts/check-perf-budget.mjs`): builds and fails if shared JS
+  > 180 kB or any route First-Load > 230 kB; wired into CI (replaces the plain build step).
+- **QA/security doc**: `docs/09-qa-security.md` (tests, a11y, security, performance,
+  known limitations).
+
+### Verification evidence
+| Check | Result |
+|---|---|
+| `pnpm test` | ✅ 84/84 (adds rate-limit) |
+| `pnpm test:e2e` | ✅ **11/11** (incl. axe a11y, 0 serious/critical) |
+| `pnpm typecheck` / `pnpm lint` | ✅ 0 / 0 |
+| perf budget | ✅ shared 103 kB (<180), max route 210 kB (<230) |
+| prod audit | ✅ 0 vulnerabilities |
+| contrast gate | ✅ dark + light, 0 failing AA |
+| security headers | ✅ CSP(nonce)+nosniff+DENY+Referrer+Permissions+HSTS verified |
+| parity | ⬆ 93.8 / 100 |
+
+### Notes / decisions
+- Perf budget reflects the spec ("app **shared** JS < ~180 kB"); shared is 103 kB. A looser
+  per-route ceiling (230 kB) still catches regressions like leaking three/gsap into a page.
+- Rate limiting is per-instance (serverless); documented as a known limitation.
+- E2E runs against a freshly seeded DB with the production server; login via the real
+  credentials form (exercises Argon2id end-to-end).
+
+### Next (M9 — Deploy & Showcase)
+Neon (US East) + Netlify, env vars in "Live app", seed via pg_dump/restore, public site,
+smoke tests, screenshots, case study.
+

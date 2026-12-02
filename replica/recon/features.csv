@@ -37,11 +37,11 @@ Bilingual UI ID/EN,i18n,must,yes,yes,M7 (next-intl cookie-based; customer surfac
 Dark/light theme default dark,i18n,must,yes,yes,M7 (next-themes; light palette AA-gated)
 Audit log of sensitive actions,security,must,yes,partial,FR-20 (M1: register/apply/approve/suspend logged)
 Landing LCP under 2.5s with 3D lazy+fallback,performance,must,yes,partial,M6: 3D lazy+fallback & no heavy initial JS; LCP measured at deploy (M9)
-WCAG 2.2 AA contrast maintained,a11y,must,yes,no,NFR-02
-RBAC + Zod validation + rate limit + CSP + audit,security,must,yes,partial,NFR-03 (M1: RBAC+Zod+CSP+audit; rate limit in M8)
+WCAG 2.2 AA contrast maintained,a11y,must,yes,yes,M8 (dual-theme contrast gate + axe E2E 0 serious)
+RBAC + Zod validation + rate limit + CSP + audit,security,must,yes,yes,M8 (rate limit + CSP nonce + audit + Zod all in place)
 Oversell guard on checkout,security,must,yes,yes,M3 (conditional decrement + rollback verified)
 Atomic checkout (stock + order + suborder + commission consistent),data-integrity,must,yes,yes,M3 (tx verified + rollback)
-Responsive layout + reduced-motion support,a11y,must,yes,partial,M6: reduced-motion in 3D/scroll/reveal + responsive; final a11y sweep M8
+Responsive layout + reduced-motion support,a11y,must,yes,yes,M8 (axe a11y E2E + reduced-motion across effects)
 Checkout 2 products from 2 vendors -> 2 sub-orders with correct commission,checkout,must,yes,yes,M3 (verified)
 Stock decrements exactly and oversell is rejected with rollback,checkout,must,yes,yes,M3 (verified)
 Vendor can only edit own products (403 otherwise),rbac,must,yes,yes,M2 (service-level scoping verified)

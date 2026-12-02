@@ -31,8 +31,8 @@ jobs:
       - name: Parity report
         run: python3 replica/tools/parity.py replica/recon/features.csv --markdown
 
-      - name: Build
-        run: pnpm build
+      - name: Build + performance budget
+        run: node scripts/check-perf-budget.mjs
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/lumora
           AUTH_SECRET: ci-dummy-secret-not-used-in-prod
